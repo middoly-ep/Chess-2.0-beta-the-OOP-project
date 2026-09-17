@@ -1,0 +1,12 @@
+package core.pieces;
+
+public enum KingType {
+	MUSCULAR_KING,
+	PAWN_KING,
+	WALL_KING,
+	METEOR_KING,
+	MEDIUM_KING,
+	SUMMONER_KING,
+	SHOCKWAVE_KING,
+	EMPOWERER_KING
+}
