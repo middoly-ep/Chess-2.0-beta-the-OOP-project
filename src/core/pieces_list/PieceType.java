@@ -1,4 +1,4 @@
-package core.pieces;
+package core.pieces_list;
 
 public enum PieceType {
 	PAWN,
