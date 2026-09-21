@@ -1,0 +1,50 @@
+package core.pieces;
+
+import core.engine.BoardManager;
+import core.interfaces.IActivatable;
+import core.interfaces.IDefuser;
+import core.interfaces.IStepMovable;
+import core.pieces_list.PieceType;
+import core.utils.MoveDictionary;
+import core.utils.MoveResult;
+import core.utils.Position;
+
+public class Bomb extends BasePiece implements IStepMovable, IActivatable {
+	
+	protected Position[] explodePattern = MoveDictionary.EIGHT_DIRECTIONS;
+	
+	public Bomb(int hp, Position position, boolean isWhite, PieceType pieceType) {
+		super(hp, position, isWhite, pieceType);
+	}
+	
+	public Bomb(Position position, boolean isWhite) {
+		super(1, position, isWhite, PieceType.BOMB);
+	}
+
+	@Override
+	public MoveResult GetReachableSquares(BoardManager board) {
+		MoveResult res = IStepMovable.super.GetReachableSquares(board, MoveDictionary.EIGHT_DIRECTIONS);
+		res.capturableSquares.clear();
+		return res;
+	}
+	
+	@Override
+	public void OnActivate(BoardManager board, Position position) {
+		board.RemovePiece(position);
+		for (Position pos : this.explodePattern) {
+			Position nextPosition = new Position(position.x + pos.x, position.y + pos.y);
+			if (board.isValidSquare(nextPosition)) {
+				board.AttackPiece(nextPosition, this);
+			}
+		}
+		return;
+	}
+	
+	@Override
+	public void OnBeingCaptured(BoardManager board, BasePiece piece) {
+		if (!(piece instanceof IDefuser)) {
+			this.OnActivate(board, this.position);
+		}
+	}
+
+}

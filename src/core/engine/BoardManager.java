@@ -1,23 +1,60 @@
 package core.engine;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import core.pieces.BasePiece;
 import core.utils.Position;
 
 public final class BoardManager {
-	public List<List<BasePiece>> board;
+	private BasePiece[][] board = new BasePiece[8][8];
 	
-
+	
+	//GETTER & SETTER
 	public static void main(String[] args) {
 		// TODO Auto-generated method stub
 
 	}
 	
 	public BasePiece GetPieceAtPosition(Position position) {
-		return board.get(position.x).get(position.y);
+		return board[position.x][position.y];
 	}
 	
+	public List<Position> GetAllyPieces(boolean color){
+		List<Position> res = new ArrayList<>();
+		
+		for (int x = 0; x < 8; x++) {
+		for (int y = 0; y < 8; y++) {
+			if (board[x][y] != null && board[x][y].GetColor() == color) {
+				res.add(new Position(x, y));
+			}
+		}
+		}
+		
+		return res;
+	}
+	
+	public void PlacePiece(Position position, BasePiece piece) {
+		if (isValidSquare(position))
+		board[position.x][position.y] = piece; 
+	}
+	
+	public void RemovePiece(Position position) {
+		if (isValidSquare(position))
+		board[position.x][position.y] = null; 
+	}
+	
+	public boolean AttackPiece(Position position, BasePiece piece) {
+		BasePiece target = board[position.x][position.y];
+		if (target != null && target.TakeDamage(1)) {
+			target.OnBeingCaptured(this, piece);
+			piece.OnCapture(board[position.x][position.y], this);
+			return true;
+		}
+		return false;
+	}
+	
+	//OTHERS
 	public boolean isValidSquare(Position position) {
 		return position.x >= 0 && position.x < 8 && position.y >= 0 && position.y < 8;
 	}

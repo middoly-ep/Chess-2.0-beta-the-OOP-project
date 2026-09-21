@@ -1,5 +1,6 @@
 package core.pieces;
 
+import core.engine.BoardManager;
 import core.pieces_list.PieceType;
 import core.utils.Position;
 
@@ -15,11 +16,39 @@ public abstract class BasePiece {
 		this.isWhite = isWhite;
 	}
 	
+	//GETTER & SETTER
+	
 	public boolean CanBeCapturedBy(BasePiece piece) {
-		return this.isWhite ^ piece.isWhite;
+		return this.isWhite != piece.isWhite;
 	}
 	
 	public Position GetPosition() {
 		return this.position;
+	}
+	
+	public boolean GetColor() {
+		return this.isWhite;
+	}
+	
+	public void SetColor(boolean color) {
+		this.isWhite = color;
+	}
+	
+	public boolean TakeDamage(int damage) {
+		hp -= damage;
+		return hp > 0;
+	}
+	
+	//OTHERS
+	public BasePiece OnCapture(BasePiece target, BoardManager board) {
+		return this;
+	}
+	
+	public void OnMoveEnd(BoardManager board) {
+		
+	}
+	
+	public void OnBeingCaptured(BoardManager board, BasePiece piece) {
+		
 	}
 }
