@@ -49,4 +49,15 @@ public class Pawn extends BasePiece implements IMovable {
 		return res;
 	}
 
+	@Override
+	public void OnMoveEnd(BoardManager board) {
+		int promotionRank;
+		if (isWhite) promotionRank = 7;
+		else promotionRank = 0;
+		
+		if (this.position.x == promotionRank) {
+			Queen newQueen = new Queen(this.position, this.isWhite);
+			board.PlacePiece(this.position, newQueen);
+		}
+	}
 }
