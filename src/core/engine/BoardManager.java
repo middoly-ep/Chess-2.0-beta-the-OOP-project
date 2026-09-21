@@ -46,9 +46,11 @@ public final class BoardManager {
 	
 	public boolean AttackPiece(Position position, BasePiece piece) {
 		BasePiece target = board[position.x][position.y];
-		if (target != null && target.TakeDamage(1)) {
+		if (target != null && target.TakeDamage(1, piece, this)) {
 			target.OnBeingCaptured(this, piece);
-			piece.OnCapture(board[position.x][position.y], this);
+			piece.OnCapture(board[position.x][position.y]);
+			//Sau này tách ra cho hàm Move, nếu ăn thành công thì lấy quân được hàm OnCapture trả về
+			//if khác null sẽ cho di chuyển đến ô position này
 			return true;
 		}
 		return false;

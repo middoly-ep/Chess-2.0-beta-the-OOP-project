@@ -34,13 +34,13 @@ public abstract class BasePiece {
 		this.isWhite = color;
 	}
 	
-	public boolean TakeDamage(int damage) {
+	public boolean TakeDamage(int damage, BasePiece attacker, BoardManager board) {
 		hp -= damage;
-		return hp > 0;
+		return hp <= 0;
 	}
 	
 	//OTHERS
-	public BasePiece OnCapture(BasePiece target, BoardManager board) {
+	public BasePiece OnCapture(BasePiece target) {
 		return this;
 	}
 	

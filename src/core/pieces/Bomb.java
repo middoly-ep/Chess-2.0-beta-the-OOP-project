@@ -30,7 +30,7 @@ public class Bomb extends BasePiece implements IStepMovable, IActivatable {
 	
 	@Override
 	public void OnActivate(BoardManager board, Position position) {
-		board.RemovePiece(position);
+		if (this.hp <= 0) board.RemovePiece(position);
 		for (Position pos : this.explodePattern) {
 			Position nextPosition = new Position(position.x + pos.x, position.y + pos.y);
 			if (board.isValidSquare(nextPosition)) {
@@ -41,10 +41,17 @@ public class Bomb extends BasePiece implements IStepMovable, IActivatable {
 	}
 	
 	@Override
-	public void OnBeingCaptured(BoardManager board, BasePiece piece) {
-		if (!(piece instanceof IDefuser)) {
+	public boolean TakeDamage(int damage, BasePiece attacker, BoardManager board) {
+		this.hp -= damage;
+		if (!(attacker instanceof IDefuser)) {
 			this.OnActivate(board, this.position);
 		}
+		return this.hp <= 0;
+	}
+	
+	@Override
+	public BasePiece OnCapture(BasePiece target) {
+		return null;
 	}
 
 }
