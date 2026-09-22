@@ -8,6 +8,10 @@ import core.utils.Position;
 
 public class Pawn extends BasePiece implements IMovable {
 	
+	public Pawn(int hp, Position position, boolean isWhite, PieceType pieceType) {
+		super(hp, position, isWhite, pieceType);
+	}
+	
 	public Pawn(Position position, boolean isWhite) {
 		super(1, position, isWhite, PieceType.PAWN);
 	}
