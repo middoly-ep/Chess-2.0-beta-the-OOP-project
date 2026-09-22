@@ -33,5 +33,5 @@ public enum PieceType {
 	CLOWN,
 	MIRROR,
 	DEFUSER,
-	CANNONEER
+	CANNON
 }
