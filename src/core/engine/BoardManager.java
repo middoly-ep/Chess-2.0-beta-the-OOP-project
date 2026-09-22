@@ -56,6 +56,17 @@ public final class BoardManager {
 		return false;
 	}
 	
+	public void SwapPiece(Position positionA, Position positionB) {
+		BasePiece pieceA = board[positionA.x][positionA.y];
+		BasePiece pieceB = board[positionB.x][positionB.y];
+		
+		PlacePiece(positionA, pieceB);
+		PlacePiece(positionB, pieceA);
+		
+		pieceA.SetPosition(positionB);
+		pieceB.SetPosition(positionA);
+		
+	}
 	//OTHERS
 	public boolean isValidSquare(Position position) {
 		return position.x >= 0 && position.x < 8 && position.y >= 0 && position.y < 8;

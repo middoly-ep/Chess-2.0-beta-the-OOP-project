@@ -26,6 +26,10 @@ public abstract class BasePiece {
 		return this.position;
 	}
 	
+	public void SetPosition(Position position) {
+		this.position = position;
+	}
+	
 	public boolean GetColor() {
 		return this.isWhite;
 	}
