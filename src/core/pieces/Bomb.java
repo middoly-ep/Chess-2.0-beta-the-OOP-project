@@ -2,9 +2,9 @@ package core.pieces;
 
 import core.engine.BoardManager;
 import core.interfaces.IActivatable;
-import core.interfaces.IDefuser;
 import core.interfaces.IStepMovable;
-import core.pieces_list.PieceType;
+import core.lists.BuffType;
+import core.lists.PieceType;
 import core.utils.MoveDictionary;
 import core.utils.MoveResult;
 import core.utils.Position;
@@ -30,6 +30,7 @@ public class Bomb extends BasePiece implements IStepMovable, IActivatable {
 	
 	@Override
 	public void OnActivate(BoardManager board, Position position) {
+		
 		if (this.hp <= 0) board.RemovePiece(position);
 		for (Position pos : this.explodePattern) {
 			Position nextPosition = new Position(position.x + pos.x, position.y + pos.y);
@@ -43,7 +44,7 @@ public class Bomb extends BasePiece implements IStepMovable, IActivatable {
 	@Override
 	public boolean TakeDamage(int damage, BasePiece attacker, BoardManager board) {
 		this.hp -= damage;
-		if (!(attacker instanceof IDefuser)) {
+		if (!(attacker.HasBuff(BuffType.DEFUSE))) {
 			this.OnActivate(board, this.position);
 		}
 		return this.hp <= 0;

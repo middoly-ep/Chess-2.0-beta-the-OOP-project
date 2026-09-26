@@ -1,4 +1,4 @@
-package core.pieces_list;
+package core.lists;
 
 public enum KingType {
 	MUSCULAR_KING,

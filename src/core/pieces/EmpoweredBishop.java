@@ -1,7 +1,7 @@
 package core.pieces;
 
 import core.interfaces.IShootable;
-import core.pieces_list.PieceType;
+import core.lists.PieceType;
 import core.utils.Position;
 
 public class EmpoweredBishop extends Bishop implements IShootable {

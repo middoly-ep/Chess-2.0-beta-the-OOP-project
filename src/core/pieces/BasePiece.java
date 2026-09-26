@@ -1,7 +1,11 @@
 package core.pieces;
 
+import java.util.EnumSet;
+import java.util.Set;
+
 import core.engine.BoardManager;
-import core.pieces_list.PieceType;
+import core.lists.BuffType;
+import core.lists.PieceType;
 import core.utils.Position;
 
 public abstract class BasePiece {
@@ -9,11 +13,14 @@ public abstract class BasePiece {
 	protected Position position;
 	protected boolean isWhite;
 	protected PieceType pieceType;
+	protected Set<BuffType> activeBuffs;
 	
 	public BasePiece(int hp, Position position, boolean isWhite, PieceType pieceType) {
 		this.hp = hp;
 		this.position = position;
 		this.isWhite = isWhite;
+		this.pieceType = pieceType;
+		this.activeBuffs = EnumSet.noneOf(BuffType.class);
 	}
 	
 	//GETTER & SETTER
@@ -39,8 +46,24 @@ public abstract class BasePiece {
 	}
 	
 	public boolean TakeDamage(int damage, BasePiece attacker, BoardManager board) {
-		hp -= damage;
-		return hp <= 0;
+		this.hp -= damage;
+		return this.hp <= 0;
+	}
+	
+	public void Heal(int amount) {
+		this.hp += amount;
+	}
+	
+	public void AddBuff(BuffType buff) {
+		this.activeBuffs.add(buff);
+	}
+	
+	public void RemoveBuff(BuffType buff) {
+		this.activeBuffs.remove(buff);
+	}
+	
+	public boolean HasBuff(BuffType buff) {
+		return this.activeBuffs.contains(buff);
 	}
 	
 	//OTHERS

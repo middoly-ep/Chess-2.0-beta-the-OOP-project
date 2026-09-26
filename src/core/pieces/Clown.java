@@ -2,7 +2,7 @@ package core.pieces;
 
 import core.engine.BoardManager;
 import core.interfaces.IStepMovable;
-import core.pieces_list.PieceType;
+import core.lists.PieceType;
 import core.utils.MoveDictionary;
 import core.utils.MoveResult;
 import core.utils.Position;

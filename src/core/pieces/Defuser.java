@@ -1,25 +1,24 @@
 package core.pieces;
 
 import core.engine.BoardManager;
-import core.interfaces.IDefuser;
 import core.interfaces.IStepMovable;
-import core.pieces_list.PieceType;
+import core.lists.BuffType;
+import core.lists.PieceType;
 import core.utils.MoveDictionary;
 import core.utils.MoveResult;
 import core.utils.Position;
 
-public class Defuser extends BasePiece implements IStepMovable, IDefuser {
+public class Defuser extends BasePiece implements IStepMovable {
 	
 	public Defuser(Position position, boolean isWhite) {
 		super(1, position, isWhite, PieceType.DEFUSER);
+		this.activeBuffs.add(BuffType.DEFUSE);
 	}
 
 	@Override
 	public MoveResult GetReachableSquares(BoardManager board) {
 		MoveResult res = IStepMovable.super.GetReachableSquares(board, MoveDictionary.STAR_SQUARES);
-		for (var pos : res.capturableSquares) {
-			if (!(board.GetPieceAtPosition(pos) instanceof Bomb)) res.capturableSquares.remove(pos);
-		}
+		res.capturableSquares.removeIf(pos -> !(board.GetPieceAtPosition(pos) instanceof Bomb));
 		return res;
 	}
 	

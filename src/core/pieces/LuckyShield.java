@@ -1,6 +1,6 @@
 package core.pieces;
 
-import core.pieces_list.PieceType;
+import core.lists.PieceType;
 import core.utils.Position;
 
 public class LuckyShield extends Shield{

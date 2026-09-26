@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import core.pieces.BasePiece;
+import core.pieces.King;
 import core.utils.Position;
 
 public final class BoardManager {
@@ -67,6 +68,19 @@ public final class BoardManager {
 		pieceB.SetPosition(positionA);
 		
 	}
+	
+	public BasePiece GetKing(boolean color) {
+		for (int x = 0; x < 8; x++) {
+		for (int y = 0; y < 8; y++) {
+			BasePiece currentPiece = board[x][y];
+			if (currentPiece != null && currentPiece instanceof King && currentPiece.GetColor() == color) {
+				return currentPiece;
+			}
+		}
+		}
+		return null;
+	}
+	
 	//OTHERS
 	public boolean isValidSquare(Position position) {
 		return position.x >= 0 && position.x < 8 && position.y >= 0 && position.y < 8;
