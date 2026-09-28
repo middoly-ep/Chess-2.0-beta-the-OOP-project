@@ -1,8 +1,9 @@
-package core.pieces;
+package core.kings;
 
 import core.engine.BoardManager;
 import core.interfaces.IStepMovable;
 import core.lists.PieceType;
+import core.pieces.BasePiece;
 import core.utils.MoveDictionary;
 import core.utils.MoveResult;
 import core.utils.Position;

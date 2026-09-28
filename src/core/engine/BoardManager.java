@@ -3,8 +3,8 @@ package core.engine;
 import java.util.ArrayList;
 import java.util.List;
 
+import core.kings.King;
 import core.pieces.BasePiece;
-import core.pieces.King;
 import core.utils.Position;
 
 public final class BoardManager {
@@ -21,12 +21,26 @@ public final class BoardManager {
 		return board[position.x][position.y];
 	}
 	
-	public List<Position> GetAllyPieces(boolean color){
+	public List<Position> GetAllyPositions(boolean color){
 		List<Position> res = new ArrayList<>();
 		
 		for (int x = 0; x < 8; x++) {
 		for (int y = 0; y < 8; y++) {
 			if (board[x][y] != null && board[x][y].GetColor() == color) {
+				res.add(new Position(x, y));
+			}
+		}
+		}
+		
+		return res;
+	}
+	
+	public List<Position> GetBlankSquares(){
+		List<Position> res = new ArrayList<>();
+		
+		for (int x = 0; x < 8; x++) {
+		for (int y = 0; y < 8; y++) {
+			if (board[x][y] == null) {
 				res.add(new Position(x, y));
 			}
 		}

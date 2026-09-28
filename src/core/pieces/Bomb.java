@@ -1,5 +1,8 @@
 package core.pieces;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import core.engine.BoardManager;
 import core.interfaces.IActivatable;
 import core.interfaces.IStepMovable;
@@ -28,6 +31,12 @@ public class Bomb extends BasePiece implements IStepMovable, IActivatable {
 		return res;
 	}
 	
+	@Override
+	public List<Position> GetValidActivationSquares(BoardManager board){
+		List<Position> res = new ArrayList<>();
+		res.add(this.position);
+		return res;
+	}
 	@Override
 	public void OnActivate(BoardManager board, Position position) {
 		

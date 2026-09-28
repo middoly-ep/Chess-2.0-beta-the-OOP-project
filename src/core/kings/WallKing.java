@@ -1,0 +1,32 @@
+package core.kings;
+
+import java.util.List;
+
+import core.engine.BoardManager;
+import core.interfaces.IActivatable;
+import core.lists.PieceType;
+import core.pieces.Wall;
+import core.utils.Position;
+
+public class WallKing extends King implements IActivatable {
+	private int activationLeft;
+	
+	public WallKing(Position position, boolean isWhite) {
+		super(1, position, isWhite, PieceType.WALL_KING);
+		activationLeft = 15;
+	}
+	
+	@Override
+	public List<Position> GetValidActivationSquares(BoardManager board) {
+		return board.GetBlankSquares();
+	}
+
+	@Override
+	public void OnActivate(BoardManager board, Position position) {
+		if (activationLeft <= 0) return;
+		board.PlacePiece(position, new Wall(position, this.isWhite));
+		activationLeft--;
+	}
+
+
+}
