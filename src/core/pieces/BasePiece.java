@@ -66,7 +66,15 @@ public abstract class BasePiece {
 		return this.activeBuffs.contains(buff);
 	}
 	
+	public PieceType GetPieceType() {
+		return this.pieceType;
+	}
+	
 	//OTHERS
+	public void OnSpawn(BoardManager board) {
+		
+	}
+	
 	public BasePiece OnCapture(BasePiece target) {
 		return this;
 	}

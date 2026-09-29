@@ -4,7 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 import core.kings.King;
+import core.lists.PieceType;
 import core.pieces.BasePiece;
+import core.pieces.EmpoweredBishop;
+import core.pieces.EmpoweredKnight;
+import core.pieces.EmpoweredPawn;
+import core.pieces.EmpoweredQueen;
+import core.pieces.EmpoweredRook;
 import core.utils.Position;
 
 public final class BoardManager {
@@ -98,6 +104,35 @@ public final class BoardManager {
 	//OTHERS
 	public boolean isValidSquare(Position position) {
 		return position.x >= 0 && position.x < 8 && position.y >= 0 && position.y < 8;
+	}
+	
+	public void UpgradeClassicPiece(boolean color) {
+		for (int x = 0; x < 8; x++) {
+		for (int y = 0; y < 8; y++) {
+			if (board[x][y] != null && board[x][y].GetColor() == color) {
+				Position pos = new Position(x, y);
+				switch (board[x][y].GetPieceType()) {
+					case PieceType.PAWN:
+						this.PlacePiece(pos, new EmpoweredPawn(pos, color));
+						break;
+					case PieceType.KNIGHT:
+						this.PlacePiece(pos, new EmpoweredKnight(pos, color));
+						break;
+					case PieceType.BISHOP:
+						this.PlacePiece(pos, new EmpoweredBishop(pos, color));
+						break;
+					case PieceType.ROOK:
+						this.PlacePiece(pos, new EmpoweredRook(pos, color));
+						break;
+					case PieceType.QUEEN:
+						this.PlacePiece(pos, new EmpoweredQueen(pos, color));
+						break;
+					default:
+						break;
+				}
+			}
+		}
+		}
 	}
 
 }
