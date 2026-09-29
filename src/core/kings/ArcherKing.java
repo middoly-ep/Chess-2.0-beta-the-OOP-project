@@ -1,0 +1,53 @@
+package core.kings;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import core.engine.BoardManager;
+import core.interfaces.IActivatable;
+import core.lists.PieceType;
+import core.pieces.BasePiece;
+import core.utils.Position;
+
+public class ArcherKing extends King implements IActivatable {
+	
+	private int activationLeft;
+	private List<Position> attackDirections = new ArrayList<>();
+	public ArcherKing(Position position, boolean isWhite) {
+		super(1, position, isWhite, PieceType.ARCHER_KING);
+		activationLeft = 5;
+		
+		int forward;
+		if (isWhite) forward = 1; else forward = -1;
+		for (int i = -1; i <= 1; i++) {
+			attackDirections.add(new Position(forward, i));
+		}
+	}
+
+	@Override
+	public List<Position> GetValidActivationSquares(BoardManager board) {
+		List<Position> res = new ArrayList<>();
+		res.add(this.position);
+		return res;
+	}
+
+	@Override
+	public void OnActivate(BoardManager board, Position position) {
+		if (activationLeft <= 0) return;
+		
+		for (var direction : attackDirections) {
+			Position nextPosition = new Position(this.position.x + direction.x, this.position.y + direction.y);
+			while (board.isValidSquare(nextPosition)) {
+				BasePiece target = board.GetPieceAtPosition(nextPosition);
+				if (target != null && target.GetColor() != this.isWhite) {
+					if (!(target instanceof King)) board.AttackPiece(nextPosition, this);
+					break;
+				}
+				nextPosition.x += direction.x;
+				nextPosition.y += direction.y;
+			}
+		}
+		activationLeft--;
+	}
+
+}
