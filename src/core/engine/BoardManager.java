@@ -65,6 +65,15 @@ public final class BoardManager {
 		board[position.x][position.y] = null; 
 	}
 	
+	public void MovePiece(Position posA, Position posB) {
+		BasePiece piece = board[posA.x][posA.y];
+		if (piece != null) {
+			piece.SetPosition(posB);
+			this.RemovePiece(posA);
+			this.PlacePiece(posB, piece);
+		}
+	}
+	
 	public boolean AttackPiece(Position position, BasePiece piece) {
 		BasePiece target = board[position.x][position.y];
 		if (target != null && target.TakeDamage(1, piece, this)) {
@@ -134,5 +143,34 @@ public final class BoardManager {
 		}
 		}
 	}
+	
+	public void PushPiece(boolean color) {
+		int startX = color ? 7 : 0;
+		int endX = color ? -1 : 8;
+		int step = color ? -1 : 1;
+		
+		for (int y = 0; y < 8; y++) {
+			int targetX = startX;
 
+			while (this.isValidSquare(new Position(targetX, y)) 
+			       && this.GetPieceAtPosition(new Position(targetX, y)) != null 
+			       && this.GetPieceAtPosition(new Position(targetX, y)).GetColor() != color) {
+			    targetX += step;
+			}
+			
+			for (int x = startX; x != endX; x += step) {
+				BasePiece piece = this.GetPieceAtPosition(new Position(x, y));
+				
+				if (piece != null && piece.GetColor() == color) {
+					this.MovePiece(new Position(x, y), new Position(targetX, y));
+				
+				do {
+					targetX += step;
+				} while (this.isValidSquare(new Position(targetX, y)) 
+						 && this.GetPieceAtPosition(new Position(targetX, y)) != null
+						 && this.GetPieceAtPosition(new Position(targetX, y)).GetColor() != color);
+				}
+			}
+		}
+	}
 }
