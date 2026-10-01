@@ -10,7 +10,7 @@ public interface IRaycastMovable extends IMovable {
 		BasePiece self = (BasePiece)this;
 		MoveResult res = new MoveResult();
 		
-		for (var currentDirection : directions) {
+		for (Position currentDirection : directions) {
 			Position nextSquare = new Position(self.GetPosition().x + currentDirection.x, self.GetPosition().y + currentDirection.y);
 			
 			while (board.isValidSquare(nextSquare)) {

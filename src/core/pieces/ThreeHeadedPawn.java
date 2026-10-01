@@ -22,7 +22,7 @@ public class ThreeHeadedPawn extends Pawn {
 			new Position(this.position.x + direction, this.position.y + 1),
 		};
 		
-		for (var pos : AttackedSquares) {
+		for (Position pos : AttackedSquares) {
 			board.AttackPiece(pos, this);
 		}
 		

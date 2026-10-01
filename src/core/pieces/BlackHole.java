@@ -16,7 +16,7 @@ public class BlackHole extends BasePiece implements IFusable {
 	public void OnFusion(BasePiece consumer, BoardManager board) {
 		int cnt = 0;
 		
-		for (var pos : MoveDictionary.EIGHT_DIRECTIONS) {
+		for (Position pos : MoveDictionary.EIGHT_DIRECTIONS) {
 			Position nextPos = new Position(this.position.x + pos.x, this.position.y + pos.y);
 			if (!board.isValidSquare(nextPos)) continue;
 			BasePiece piece = board.GetPieceAtPosition(nextPos);

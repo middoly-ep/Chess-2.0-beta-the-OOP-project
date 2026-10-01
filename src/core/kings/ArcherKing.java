@@ -35,7 +35,7 @@ public class ArcherKing extends King implements IActivatable {
 	public void OnActivate(BoardManager board, Position position) {
 		if (activationLeft <= 0) return;
 		
-		for (var direction : attackDirections) {
+		for (Position direction : attackDirections) {
 			Position nextPosition = new Position(this.position.x + direction.x, this.position.y + direction.y);
 			while (board.isValidSquare(nextPosition)) {
 				BasePiece target = board.GetPieceAtPosition(nextPosition);
