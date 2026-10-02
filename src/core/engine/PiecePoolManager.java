@@ -7,6 +7,9 @@ import java.util.Random;
 import core.lists.PieceType;
 
 public class PiecePoolManager {
+	
+	public static PiecePoolManager pool;
+	
 	private Map<PieceType, Integer> whitePool = new EnumMap<>(PieceType.class);
 	private Map<PieceType, Integer> blackPool = new EnumMap<>(PieceType.class);
 	private int whitePiecesLeft;
@@ -27,6 +30,7 @@ public class PiecePoolManager {
 		
 		this.blackPiecesLeft = totalWeight;
 		this.whitePiecesLeft = totalWeight;
+		pool = this;
 	}
 	
 	public void RemovePieceType(PieceType pieceType, boolean isWhite) {
@@ -40,7 +44,7 @@ public class PiecePoolManager {
 		}
 	}
 	
-	public PieceType rollPiece(boolean isWhite) {
+	public PieceType RollPiece(boolean isWhite) {
 		int piecesLeft = isWhite ? whitePiecesLeft : blackPiecesLeft;
 		if (piecesLeft <= 0) return null;
 		

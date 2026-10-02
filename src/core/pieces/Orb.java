@@ -9,15 +9,15 @@ import core.utils.MoveDictionary;
 import core.utils.MoveResult;
 import core.utils.Position;
 
-public abstract class Orb extends BasePiece implements IStepMovable, IFusable {
+public class Orb extends BasePiece implements IStepMovable, IFusable {
 	
 	private static final byte[] mask = {
 		0b0000, 0b0001, 0b0010, 0b0100, 0b1000
 	};
 	private byte absorbedMask;
 	
-	public Orb(int hp, Position position, boolean isWhite, PieceType pieceType, int orbType) {
-		super(hp, position, isWhite, pieceType);
+	public Orb(Position position, boolean isWhite, int orbType) {
+		super(1, position, isWhite, PieceType.ORB);
 		absorbedMask = mask[orbType];
 	}
 	

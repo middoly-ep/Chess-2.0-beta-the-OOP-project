@@ -35,6 +35,8 @@ public enum PieceType {
 	CANNON(5),
 	DEFUSE_GUIDEBOOK(5),
 	
+	ORB,
+	
 	MUSCULAR_KING,
 	PAWN_KING,
 	WALL_KING,

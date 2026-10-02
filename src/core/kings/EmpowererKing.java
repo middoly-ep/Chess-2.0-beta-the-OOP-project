@@ -5,7 +5,7 @@ import core.lists.PieceType;
 import core.utils.Position;
 
 public class EmpowererKing extends King {
-	public EmpowererKing(Position position, boolean isWhite, BoardManager board) {
+	public EmpowererKing(Position position, boolean isWhite) {
 		super(1, position, isWhite, PieceType.EMPOWERER_KING);
 	}
 	
