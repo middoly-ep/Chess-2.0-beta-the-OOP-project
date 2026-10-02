@@ -11,6 +11,8 @@ public class ThreeHeadedPawn extends Pawn {
 	
 	@Override
 	public void OnMoveEnd(BoardManager board) {
+		this.CheckPromotion(board);
+		
 		//Sweep Attack
 		int direction;
 		if (this.isWhite) direction = 1;
@@ -24,16 +26,6 @@ public class ThreeHeadedPawn extends Pawn {
 		
 		for (Position pos : AttackedSquares) {
 			board.AttackPiece(pos, this);
-		}
-		
-		//check promotion
-		int promotionRank;
-		if (isWhite) promotionRank = 7;
-		else promotionRank = 0;
-		
-		if (this.position.x == promotionRank) {
-			Queen newQueen = new Queen(this.position, this.isWhite);
-			board.PlacePiece(this.position, newQueen);
 		}
 	}
 }
