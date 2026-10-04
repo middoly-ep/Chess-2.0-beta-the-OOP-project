@@ -17,7 +17,25 @@ public class Orb extends BasePiece implements IStepMovable, IFusable {
 	private byte absorbedMask;
 	
 	public Orb(Position position, boolean isWhite, int orbType) {
-		super(1, position, isWhite, PieceType.ORB);
+		PieceType type;
+		switch (orbType) {
+		case 1:
+			type = PieceType.ORB_NUMBER_1;
+			break;
+		case 2:
+			type = PieceType.ORB_NUMBER_2;
+			break;
+		case 3:
+			type = PieceType.ORB_NUMBER_3;
+			break;
+		case 4:
+			type = PieceType.ORB_NUMBER_4;
+			break;
+		default:
+			type = PieceType.ORB;
+			break;
+		}
+		super(1, position, isWhite, type);
 		absorbedMask = mask[orbType];
 	}
 	

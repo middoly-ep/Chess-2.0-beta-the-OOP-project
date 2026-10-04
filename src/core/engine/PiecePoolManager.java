@@ -1,6 +1,8 @@
 package core.engine;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
@@ -10,6 +12,7 @@ public class PiecePoolManager {
 	
 	public static PiecePoolManager pool;
 	
+	private List<PieceType> kingList = new ArrayList<>();
 	private Map<PieceType, Integer> whitePool = new EnumMap<>(PieceType.class);
 	private Map<PieceType, Integer> blackPool = new EnumMap<>(PieceType.class);
 	private int whitePiecesLeft;
@@ -25,6 +28,10 @@ public class PiecePoolManager {
 				whitePool.put(pieceType, w);
 				blackPool.put(pieceType, w);
 				totalWeight += w;
+			}
+			
+			if (pieceType.name().endsWith("_KING")){
+				kingList.add(pieceType);
 			}
 		}
 		
@@ -66,4 +73,16 @@ public class PiecePoolManager {
 		
 		return null;
 	}
+	
+	public PieceType RollKing(boolean haveEnoughClassicPiece, boolean isWhite) {
+		List<PieceType> avaiableKings = new ArrayList<>(kingList);
+		if (!haveEnoughClassicPiece) {
+			avaiableKings.remove(PieceType.EMPOWERER_KING);
+		}
+		
+		int randomValue = randomizer.nextInt(avaiableKings.size());
+		return avaiableKings.get(randomValue);
+	}
+
 }
+ 

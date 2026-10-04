@@ -40,8 +40,8 @@ public enum PieceType {
 	MUSCULAR_KING,
 	PAWN_KING,
 	WALL_KING,
-	METEOR_KING,
-	MEDIUM_KING,
+	//METEOR_KING,
+	//MEDIUM_KING,
 	SUMMONER_KING,
 	SHOCKWAVE_KING,
 	EMPOWERER_KING,
@@ -52,6 +52,10 @@ public enum PieceType {
 	
 	public int getWeight() {
 		return this.weight;
+	}
+
+	public boolean isClassicPiece() {
+		return this == PAWN || this == KNIGHT || this == BISHOP || this == ROOK || this == QUEEN;
 	}
 	
 	PieceType() {

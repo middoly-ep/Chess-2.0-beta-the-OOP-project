@@ -18,10 +18,6 @@ public final class BoardManager {
 	
 	
 	//GETTER & SETTER
-	public static void main(String[] args) {
-		// TODO Auto-generated method stub
-
-	}
 	
 	public BasePiece GetPieceAtPosition(Position position) {
 		return board[position.x][position.y];
