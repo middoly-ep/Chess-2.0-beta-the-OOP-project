@@ -17,11 +17,11 @@ public interface IRaycastMovable extends IMovable {
 				BasePiece pieceOnNextSquare = board.GetPieceAtPosition(nextSquare);
 				
 				if (pieceOnNextSquare == null) {
-					res.reachableSquares.add(nextSquare);
+					res.reachableSquares.add(new Position(nextSquare.x, nextSquare.y));
 				}
 				else {
 					if (pieceOnNextSquare.CanBeCapturedBy(self)) {
-						res.capturableSquares.add(nextSquare);
+						res.capturableSquares.add(new Position(nextSquare.x, nextSquare.y));
 					}
 					break;
 				}
