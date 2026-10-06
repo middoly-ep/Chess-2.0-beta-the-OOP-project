@@ -39,6 +39,18 @@ public class Orb extends BasePiece implements IStepMovable, IFusable {
 		absorbedMask = mask[orbType];
 	}
 	
+	@Override
+	public String GetSpriteName() {
+	    StringBuilder name = new StringBuilder(this.isWhite ? "W_ORB_" : "B_ORB_");
+	    
+	    for (int i = 1; i <= 4; i++) {
+	    	if ((this.absorbedMask & mask[i]) != 0) name.append(Integer.toString(i));
+	    }
+	    
+	    name.append(".png");
+	    return name.toString(); 
+	}
+	
 	private void TryFusion(byte consumerMask) {
 		byte oldMask = this.absorbedMask;
 		this.absorbedMask |= consumerMask;

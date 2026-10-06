@@ -70,6 +70,10 @@ public abstract class BasePiece {
 		return this.pieceType;
 	}
 	
+	public String GetSpriteName() {
+	    return (this.isWhite ? "W_" : "B_") + this.pieceType.name() + ".png";
+	}
+	
 	//OTHERS
 	public void OnSpawn(BoardManager board) {
 		
