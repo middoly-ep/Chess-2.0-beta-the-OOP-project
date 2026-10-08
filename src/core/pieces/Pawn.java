@@ -17,14 +17,14 @@ public class Pawn extends BasePiece implements IMovable {
 	}
 	
 	private boolean isAbleToDoubleStep() {
-		return (this.isWhite && this.position.x < 2) || (!this.isWhite && this.position.x >= 6);
+		return (!this.isWhite && this.position.x < 2) || (this.isWhite && this.position.x >= 6);
 	}
 	
 	@Override
 	public MoveResult GetReachableSquares(BoardManager board) {
 		MoveResult res = new MoveResult();
-		int direction = 1;
-		if (!isWhite) direction = -1; 
+		int direction = -1;
+		if (!isWhite) direction = 1; 
 		
 		Position forward1Step = new Position(this.position.x + direction, this.position.y);
 		Position[] attacks = {
