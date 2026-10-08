@@ -43,7 +43,7 @@ public class BoardPanel extends JPanel {
     
     public BoardPanel(BoardManager boardManager) {
         this.boardManager = boardManager;
-        // Thiết lập kích thước fix cứng cho bàn cờ 8x8
+
         setPreferredSize(new java.awt.Dimension(COLS * TILE_SIZE, ROWS * TILE_SIZE));
     }
 
@@ -59,14 +59,9 @@ public class BoardPanel extends JPanel {
         }
         return imageCache.get(fileName);
     }
-
-    @Override
-    protected void paintComponent(Graphics g) {
-        super.paintComponent(g);
-        Graphics2D g2d = (Graphics2D) g;
-
-        // Draw Board
-        for (int row = 0; row < ROWS; row++) {
+    
+    private void DrawBoard(Graphics2D g2d) {
+    	for (int row = 0; row < ROWS; row++) {
             for (int col = 0; col < COLS; col++) {
                 
 
@@ -109,9 +104,10 @@ public class BoardPanel extends JPanel {
                 }
             }
         }
-        
-      //Draw moves
-        if (currentValidMoves != null) {
+    }
+
+    private void DrawMoves(Graphics2D g2d) {
+    	if (currentValidMoves != null) {
 
             g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             
@@ -134,5 +130,15 @@ public class BoardPanel extends JPanel {
                 g2d.fillOval(drawX, drawY, dotSize, dotSize);
             }
         }
+    }
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        Graphics2D g2d = (Graphics2D) g;
+
+        this.DrawBoard(g2d);
+        this.DrawMoves(g2d);
+        
     }
 }
