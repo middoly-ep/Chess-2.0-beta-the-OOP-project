@@ -5,6 +5,7 @@ import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Image;
+import java.awt.RenderingHints;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
@@ -14,6 +15,7 @@ import javax.swing.JPanel;
 
 import core.lists.BuffType;
 import core.pieces.BasePiece;
+import core.utils.MoveResult;
 import core.utils.Position; // Khả năng cao Position nằm ở đây hoặc core.utils
 
 public class BoardPanel extends JPanel {
@@ -27,8 +29,18 @@ public class BoardPanel extends JPanel {
     
     private Map<String, Image> imageCache = new HashMap<>();
     private BoardManager boardManager; 
-
-    // Constructor nhận BoardManager từ ngoài truyền vào
+    
+    private MoveResult currentValidMoves = null;
+    
+    public int GetTileSize() {
+    	return this.TILE_SIZE;
+    }
+    
+    public void SetValidMoves(MoveResult res) {
+    	this.currentValidMoves = res;
+    	this.repaint();
+    }
+    
     public BoardPanel(BoardManager boardManager) {
         this.boardManager = boardManager;
         // Thiết lập kích thước fix cứng cho bàn cờ 8x8
@@ -53,20 +65,17 @@ public class BoardPanel extends JPanel {
         super.paintComponent(g);
         Graphics2D g2d = (Graphics2D) g;
 
-        // Quét toàn bộ bàn cờ từ trên xuống dưới, trái qua phải
+        // Draw Board
         for (int row = 0; row < ROWS; row++) {
             for (int col = 0; col < COLS; col++) {
                 
-                // Vẽ ô caro nền
-            	// Lựa chọn tên file ảnh nền dựa vào ô chẵn/lẻ
+
             	String tileName = ((row + col) % 2 == 0) ? "W_TILE.png" : "B_TILE.png";
-            	Image tileImg = GetCachedImage(tileName); // Dùng lại đúng hàm GetCachedImage() của ông
+            	Image tileImg = GetCachedImage(tileName); 
 
             	if (tileImg != null) {
-            	    // Nếu tìm thấy ảnh trong assets, vẽ ảnh vân gỗ/sỏi đá full kích thước ô
             	    g2d.drawImage(tileImg, col * TILE_SIZE, row * TILE_SIZE, TILE_SIZE, TILE_SIZE, null);
             	} else {
-            	    // Lớp giáp an toàn (Fallback): Nếu chưa kịp ném ảnh vào thư mục thì vẽ màu mặc định
             	    if ((row + col) % 2 == 0) {
             	        g2d.setColor(new Color(240, 217, 181)); 
             	    } else {
@@ -75,33 +84,54 @@ public class BoardPanel extends JPanel {
             	    g2d.fillRect(col * TILE_SIZE, row * TILE_SIZE, TILE_SIZE, TILE_SIZE);
             	}
 
-                // Lấy quân cờ tại tọa độ hiện tại
+            	//Draw Pieces
                 Position currentPos = new Position(row, col);
                 BasePiece piece = boardManager.GetPieceAtPosition(currentPos);
                 
-                // Nếu ô này có quân cờ đứng, tiến hành vẽ đè lên
                 if (piece != null) {
-                    // Tự động gọi hàm getSpriteName() của BasePiece (hoặc Orb đã override)
                     String spriteName = piece.GetSpriteName();
                     Image pieceImg = GetCachedImage(spriteName);
                     
                     if (pieceImg != null) {
                         boolean isMirrored = piece.HasBuff(BuffType.MIRRORED);
                         
+                        //Draw mirrored pieces with lower opacity
                         if (isMirrored) {
-                            // Hạ Opacity xuống 50%
                             g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.5f));
                         }
                         
-                        // Vẽ ảnh quân cờ khớp với tọa độ ô
                         g2d.drawImage(pieceImg, col * TILE_SIZE, row * TILE_SIZE, TILE_SIZE, TILE_SIZE, null);
                         
                         if (isMirrored) {
-                            // Trả lại Opacity 100% để không làm mờ quân cờ ở ô tiếp theo
                             g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1.0f));
                         }
                     }
                 }
+            }
+        }
+        
+      //Draw moves
+        if (currentValidMoves != null) {
+
+            g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            
+            int dotSize = TILE_SIZE / 3;
+            int offset = (TILE_SIZE - dotSize) / 2; 
+
+            //Reachable Square green color
+            g2d.setColor(new Color(0, 255, 0, 150)); 
+            for (Position pos : currentValidMoves.reachableSquares) {
+                int drawX = pos.y * TILE_SIZE + offset; 
+                int drawY = pos.x * TILE_SIZE + offset;
+                g2d.fillOval(drawX, drawY, dotSize, dotSize);
+            }
+
+            //Capturable Square red color
+            g2d.setColor(new Color(255, 0, 0, 150)); 
+            for (Position pos : currentValidMoves.capturableSquares) {
+                int drawX = pos.y * TILE_SIZE + offset; 
+                int drawY = pos.x * TILE_SIZE + offset;
+                g2d.fillOval(drawX, drawY, dotSize, dotSize);
             }
         }
     }

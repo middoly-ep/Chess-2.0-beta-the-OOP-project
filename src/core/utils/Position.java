@@ -8,4 +8,11 @@ public class Position {
 		this.x = x;
 		this.y = y;
 	}
+	
+	public static Position MouseToBoardPosition(int mouseX, int mouseY, int tileSize) {
+	    int y = mouseX / tileSize;
+	    int x = mouseY / tileSize;
+	    
+	    return new Position(x, y);
+	}
 }

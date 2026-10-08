@@ -28,5 +28,10 @@ public class BlackHole extends BasePiece implements IFusable {
 		
 		consumer.Heal(cnt);
 	}
+	
+	@Override
+	public boolean CanBeCapturedBy(BasePiece piece) {
+		return true;
+	}
 
 }

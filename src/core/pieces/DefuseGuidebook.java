@@ -16,4 +16,9 @@ public class DefuseGuidebook extends BasePiece implements IFusable{
 	public void OnFusion(BasePiece consumer, BoardManager board) {
 		consumer.AddBuff(BuffType.DEFUSE);
 	}
+	
+	@Override
+	public boolean CanBeCapturedBy(BasePiece piece) {
+		return true;
+	}
 }

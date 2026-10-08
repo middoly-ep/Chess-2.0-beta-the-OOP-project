@@ -5,6 +5,7 @@ import javax.swing.JFrame;
 import core.engine.BoardManager;
 import core.engine.BoardPanel;
 import core.engine.GameManager;
+import core.engine.InputHandler;
 import core.engine.PiecePoolManager;
 
 public class Main {
@@ -18,6 +19,9 @@ public class Main {
         BoardPanel boardPanel = new BoardPanel(board);
 
         SetUpGameWindow(boardPanel);
+        
+        InputHandler inputHandler = new InputHandler(board, boardPanel);
+        boardPanel.addMouseListener(inputHandler);
     }
 
     private static void SetUpGameWindow(BoardPanel boardPanel) {
