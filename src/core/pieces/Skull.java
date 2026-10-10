@@ -16,7 +16,9 @@ public class Skull extends BasePiece implements IActivatable {
 	
 	@Override
 	public List<Position> GetValidActivationSquares(BoardManager board){
-		return board.GetAllyPositions(this.isWhite);
+		List<Position> res = board.GetAllyPositions(this.isWhite);
+		res.remove(this.position);
+		return res;
 	}
 	
 	@Override

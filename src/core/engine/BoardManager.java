@@ -15,6 +15,7 @@ import core.utils.Position;
 
 public final class BoardManager {
 	private BasePiece[][] board = new BasePiece[8][8];
+	private BasePiece chosenPiece;
 	
 	
 	//GETTER & SETTER
@@ -35,6 +36,14 @@ public final class BoardManager {
 		}
 		
 		return res;
+	}
+	
+	public BasePiece GetChosenPiece() {
+		return this.chosenPiece;
+	}
+	
+	public void SetChosenPiece(BasePiece piece) {
+		this.chosenPiece = piece;
 	}
 	
 	public List<Position> GetBlankSquares(){
@@ -70,15 +79,17 @@ public final class BoardManager {
 		}
 	}
 	
-	public boolean AttackPiece(Position position, BasePiece piece) {
+	public boolean AttackPiece(Position position, BasePiece piece, boolean isShooting) {
 		BasePiece target = board[position.x][position.y];
 		if (target != null && target.TakeDamage(1, piece, this)) {
 			target.OnBeingCaptured(this, piece);
-			piece.OnCapture(board[position.x][position.y]);
-			//Sau này tách ra cho hàm Move, nếu ăn thành công thì lấy quân được hàm OnCapture trả về
-			//if khác null sẽ cho di chuyển đến ô position này
+			BasePiece attacker = piece.OnCapture(board[position.x][position.y]);
+			if (attacker != null && !isShooting) {
+				this.MovePiece(piece.GetPosition(), position);
+			}
 			return true;
 		}
+		
 		return false;
 	}
 	

@@ -40,7 +40,7 @@ public class ArcherKing extends King implements IActivatable {
 			while (board.isValidSquare(nextPosition)) {
 				BasePiece target = board.GetPieceAtPosition(nextPosition);
 				if (target != null && target.GetColor() != this.isWhite) {
-					if (!(target instanceof King)) board.AttackPiece(nextPosition, this);
+					if (!(target instanceof King)) board.AttackPiece(nextPosition, this, true);
 					break;
 				}
 				nextPosition.x += direction.x;

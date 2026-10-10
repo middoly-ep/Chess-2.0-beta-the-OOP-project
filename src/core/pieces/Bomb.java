@@ -44,7 +44,7 @@ public class Bomb extends BasePiece implements IStepMovable, IActivatable {
 		for (Position pos : this.explodePattern) {
 			Position nextPosition = new Position(position.x + pos.x, position.y + pos.y);
 			if (board.isValidSquare(nextPosition)) {
-				board.AttackPiece(nextPosition, this);
+				board.AttackPiece(nextPosition, this, true);
 			}
 		}
 		return;

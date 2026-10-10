@@ -4,25 +4,145 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import core.interfaces.IActivatable;
+import core.interfaces.IMovable;
 import core.lists.GameState;
 import core.lists.PieceType;
 import core.pieces.BasePiece;
+import core.utils.MoveResult;
 import core.utils.Position;
 
 public class GameManager {
 	
 	private GameState currentState;
 	private BoardManager board;
+	private boolean isWhiteTurn;
+	private int blackAvailableSwaps;
+	private BoardPanel boardPanel;
 	
 	public GameManager() {
 		this.board = new BoardManager();
+		this.boardPanel = new BoardPanel(this.board);
+		this.isWhiteTurn = false;
 		this.ChangeState(GameState.INITIALIZING);
+		this.blackAvailableSwaps = 1;
 	}
 	
 	//GETTER & SETTER
+	public BoardPanel GetBoardPanel() {
+		return this.boardPanel;
+	}
 	
 	public BoardManager GetBoard() {
 		return this.board;
+	}
+	
+	private void ChangeTurn() {
+		this.isWhiteTurn = !this.isWhiteTurn;
+	}
+	//GAME CONTROL
+	public void HandleBoardClick(Position position, boolean isShiftDown, boolean isCtrlDown) {
+		BasePiece piece = this.board.GetPieceAtPosition(position);
+		
+		switch (this.currentState) {
+			case BLACK_INITIAL_SWAP:
+				this.HandleBlackInitialSwap(position);
+				break;
+			case IDLE:
+				this.HandleIdleState(position);
+				break;
+			case SELECTED_PIECE:
+				this.HandleSelectedPieceState(position, isShiftDown, isCtrlDown);
+				break;
+			case CHOOSING_TARGET:
+				if (piece != null) {
+					this.ChangeState(GameState.SELECTED_PIECE);
+				}
+				else {
+					this.ChangeState(GameState.IDLE);
+				}
+				break;
+			default:
+				break;
+		}
+	}
+	
+	private void HandleSelectedPieceState(Position position, boolean isShiftDown, boolean isCtrlDown) {
+	    BasePiece chosenPiece = this.board.GetChosenPiece();
+	    
+	    if (chosenPiece == null) {
+	        this.ChangeState(GameState.IDLE);
+	        return;
+	    }
+
+	    boolean actionTaken = false;
+
+	    if (isCtrlDown) {
+	        if (chosenPiece instanceof IActivatable) {
+	            IActivatable activatablePiece = (IActivatable) chosenPiece;
+	            if (activatablePiece.GetValidActivationSquares(this.board).contains(position)) {
+	                activatablePiece.OnActivate(this.board, position);
+	                actionTaken = true;
+	            }
+	        }
+	    } 
+	    else if (chosenPiece instanceof IMovable) {
+	        IMovable movablePiece = (IMovable) chosenPiece;
+	        MoveResult moves = movablePiece.GetReachableSquares(this.board);
+
+	        if (moves.reachableSquares.contains(position)) {
+	            this.board.MovePiece(chosenPiece.GetPosition(), position);
+	            actionTaken = true;
+	        } 
+	        else if (moves.capturableSquares.contains(position)) {
+	            // isShiftDown vẫn quản lý việc chọn chém hay bắn
+	            this.board.AttackPiece(position, chosenPiece, isShiftDown); 
+	            actionTaken = true;
+	        }
+	    }
+
+	    this.board.SetChosenPiece(null);
+	    this.ChangeState(GameState.IDLE);
+
+	    if (actionTaken) {
+	        this.ChangeTurn();
+	    }
+	}
+	
+	private void HandleIdleState(Position position) {
+		BasePiece piece = this.board.GetPieceAtPosition(position);
+		
+		if (piece != null && piece.GetColor() == this.isWhiteTurn) {
+			board.SetChosenPiece(piece);
+			this.ChangeState(GameState.SELECTED_PIECE);
+		}
+	}
+	
+	private void HandleBlackInitialSwap(Position position) {
+		BasePiece chosenPiece = this.board.GetChosenPiece();
+		BasePiece piece = this.board.GetPieceAtPosition(position);
+		
+		if (piece == null || piece.GetColor() == true || chosenPiece == piece) {
+			board.SetChosenPiece(null);
+			this.boardPanel.repaint();
+			return;
+		}
+		
+		if (chosenPiece == null) {
+			board.SetChosenPiece(piece);
+		}
+		else {
+			this.board.SwapPiece(chosenPiece.GetPosition(), position);
+			board.SetChosenPiece(null);
+			blackAvailableSwaps--;
+			
+			if (blackAvailableSwaps <= 0) {
+				this.ChangeState(GameState.IDLE);
+				this.ChangeTurn();
+			}	
+		}
+		
+		boardPanel.repaint();
 	}
 	
 	public void ChangeState(GameState newState) {
@@ -31,18 +151,23 @@ public class GameManager {
 		switch (this.currentState) {
 			case INITIALIZING:
 				this.SetUpGame();
+				this.ChangeState(GameState.BLACK_INITIAL_SWAP);
 				break;
-			case WHITE_TURN:
+			case BLACK_INITIAL_SWAP:
 				break;
-			case BLACK_TURN:
+			case IDLE:
 				break;
-			case CHOOSING:
+			case SELECTED_PIECE:
+				break;
+			case CHOOSING_TARGET:
 				break;
 			case GAME_OVER:
 				break;
 			default:
 				break;
 		}
+		
+		this.boardPanel.repaint();
 	}
 	
 	public void SetUpGame() {
@@ -110,5 +235,4 @@ public class GameManager {
 		return cnt;
 	}
 	
-	
-}
+}	

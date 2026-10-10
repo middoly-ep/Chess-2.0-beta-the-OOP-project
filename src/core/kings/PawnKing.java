@@ -17,7 +17,7 @@ public class PawnKing extends King implements IActivatable {
 	}
 	
 	private boolean summonableRow(int row) {
-		return (this.isWhite && row < 7) || (!this.isWhite && row > 0);
+		return (!this.isWhite && row < 7) || (this.isWhite && row > 0);
 	}
 	
 	@Override

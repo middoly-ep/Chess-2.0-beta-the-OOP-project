@@ -16,11 +16,11 @@ public class Main {
         BoardManager board = gameManager.GetBoard();
         
         
-        BoardPanel boardPanel = new BoardPanel(board);
+        BoardPanel boardPanel = gameManager.GetBoardPanel();
 
         SetUpGameWindow(boardPanel);
         
-        InputHandler inputHandler = new InputHandler(board, boardPanel);
+        InputHandler inputHandler = new InputHandler(gameManager);
         boardPanel.addMouseListener(inputHandler);
     }
 

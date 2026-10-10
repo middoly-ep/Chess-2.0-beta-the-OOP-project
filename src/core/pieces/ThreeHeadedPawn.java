@@ -25,7 +25,7 @@ public class ThreeHeadedPawn extends Pawn {
 		};
 		
 		for (Position pos : AttackedSquares) {
-			board.AttackPiece(pos, this);
+			board.AttackPiece(pos, this, true);
 		}
 	}
 }

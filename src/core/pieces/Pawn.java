@@ -55,7 +55,7 @@ public class Pawn extends BasePiece implements IMovable {
 	
 	public void CheckPromotion(BoardManager board) {
 		int promotionRank;
-		if (isWhite) promotionRank = 7;
+		if (!isWhite) promotionRank = 7;
 		else promotionRank = 0;
 		
 		if (this.position.x == promotionRank) {

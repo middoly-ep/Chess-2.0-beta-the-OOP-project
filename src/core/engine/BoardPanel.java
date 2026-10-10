@@ -1,6 +1,7 @@
 package core.engine;
 
 import java.awt.AlphaComposite;
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -8,11 +9,14 @@ import java.awt.Image;
 import java.awt.RenderingHints;
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import javax.imageio.ImageIO;
 import javax.swing.JPanel;
 
+import core.interfaces.IActivatable;
+import core.interfaces.IMovable;
 import core.lists.BuffType;
 import core.pieces.BasePiece;
 import core.utils.MoveResult;
@@ -28,21 +32,14 @@ public class BoardPanel extends JPanel {
     private final int COLS = 8;
     
     private Map<String, Image> imageCache = new HashMap<>();
-    private BoardManager boardManager; 
-    
-    private MoveResult currentValidMoves = null;
-    
+    private BoardManager board; 
+
     public int GetTileSize() {
     	return this.TILE_SIZE;
     }
     
-    public void SetValidMoves(MoveResult res) {
-    	this.currentValidMoves = res;
-    	this.repaint();
-    }
-    
     public BoardPanel(BoardManager boardManager) {
-        this.boardManager = boardManager;
+        this.board = boardManager;
 
         setPreferredSize(new java.awt.Dimension(COLS * TILE_SIZE, ROWS * TILE_SIZE));
     }
@@ -81,7 +78,7 @@ public class BoardPanel extends JPanel {
 
             	//Draw Pieces
                 Position currentPos = new Position(row, col);
-                BasePiece piece = boardManager.GetPieceAtPosition(currentPos);
+                BasePiece piece = board.GetPieceAtPosition(currentPos);
                 
                 if (piece != null) {
                     String spriteName = piece.GetSpriteName();
@@ -107,6 +104,14 @@ public class BoardPanel extends JPanel {
     }
 
     private void DrawMoves(Graphics2D g2d) {
+    	MoveResult currentValidMoves = null;
+    	
+    	BasePiece chosenPiece = board.GetChosenPiece();
+    	
+    	if (chosenPiece != null && chosenPiece instanceof IMovable) {
+			currentValidMoves = ((IMovable) chosenPiece).GetReachableSquares(board);
+    	}
+    	
     	if (currentValidMoves != null) {
 
             g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -122,8 +127,7 @@ public class BoardPanel extends JPanel {
                 g2d.fillOval(drawX, drawY, dotSize, dotSize);
             }
 
-            //Capturable Square red color
-            g2d.setColor(new Color(255, 0, 0, 150)); 
+            //Capturable Square green color
             for (Position pos : currentValidMoves.capturableSquares) {
                 int drawX = pos.y * TILE_SIZE + offset; 
                 int drawY = pos.x * TILE_SIZE + offset;
@@ -131,14 +135,58 @@ public class BoardPanel extends JPanel {
             }
         }
     }
+    
+    private void DrawActivation(Graphics2D g2d) {
+    	BasePiece chosenPiece = board.GetChosenPiece();
+    	List<Position> currentValidActivations = null;
+    	if (chosenPiece != null && chosenPiece instanceof IActivatable) {
+    		currentValidActivations = ((IActivatable) chosenPiece).GetValidActivationSquares(board);
+    	}
+    	
+        if (currentValidActivations != null) {
+            g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            
+            int dotSize = TILE_SIZE / 3;
+            int offset = (TILE_SIZE - dotSize) / 2;
 
+            g2d.setColor(new Color(255, 0, 0, 150)); // Màu đỏ trong suốt
+            
+            for (Position pos : currentValidActivations) {
+                int drawX = pos.y * TILE_SIZE + offset;
+                int drawY = pos.x * TILE_SIZE + offset;
+                g2d.fillOval(drawX, drawY, dotSize, dotSize);
+            }
+        }
+    }
+    
+    private void DrawSelectedPiece(Graphics2D g2d) {
+    	Position selectedPosition = board.GetChosenPiece() == null ? null : board.GetChosenPiece().GetPosition();
+    	
+        if (selectedPosition != null) {
+            int drawX = selectedPosition.y * TILE_SIZE; // Cột
+            int drawY = selectedPosition.x * TILE_SIZE; // Hàng
+
+            g2d.setColor(new Color(255, 215, 0)); 
+            
+            g2d.setStroke(new BasicStroke(3)); 
+            
+            g2d.drawRect(drawX, drawY, TILE_SIZE, TILE_SIZE);
+            
+            g2d.setColor(new Color(255, 255, 0, 100));
+            g2d.fillRect(drawX, drawY, TILE_SIZE, TILE_SIZE);
+        }
+    }
+    
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
         Graphics2D g2d = (Graphics2D) g;
 
         this.DrawBoard(g2d);
+        
+        this.DrawSelectedPiece(g2d);
         this.DrawMoves(g2d);
+        this.DrawActivation(g2d);
         
     }
 }
