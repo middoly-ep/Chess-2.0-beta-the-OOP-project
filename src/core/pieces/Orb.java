@@ -51,17 +51,17 @@ public class Orb extends BasePiece implements IStepMovable, IFusable {
 	    return name.toString(); 
 	}
 	
-	private void TryFusion(byte consumerMask) {
-		byte oldMask = this.absorbedMask;
-		this.absorbedMask |= consumerMask;
+	private void TryFusion(Orb consumer) {
+		byte oldMask = consumer.absorbedMask;
+		consumer.absorbedMask |= this.absorbedMask;
 		
-		if (this.absorbedMask != oldMask) {
-			int level = Integer.bitCount(absorbedMask);
+		if (consumer.absorbedMask != oldMask) {
+			int level = Integer.bitCount(consumer.absorbedMask);
 			if (level == 2) {
-				this.Heal(1);
+				consumer.Heal(1);
 			}
 			else if (level == 4) {
-				this.AddBuff(BuffType.EXODIA_WIN);
+				consumer.AddBuff(BuffType.EXODIA_WIN);
 			}
 		}
 	}
@@ -86,7 +86,15 @@ public class Orb extends BasePiece implements IStepMovable, IFusable {
 	public void OnFusion(BasePiece consumer, BoardManager board) {
 		if (!(consumer instanceof Orb)) return;
 		Orb consumerOrb = (Orb) consumer;
-		consumerOrb.TryFusion(this.absorbedMask);
+		this.TryFusion(consumerOrb);
 	}
-
+	
+	@Override
+	public BasePiece OnCapture(BasePiece target) {
+		if (target instanceof Orb) {
+			Orb targetOrb = (Orb) target;
+			this.TryFusion(targetOrb);
+		}
+		return target;
+	}
 }
