@@ -14,7 +14,14 @@ public class InputHandler implements MouseListener {
 	
 	@Override
 	public void mouseClicked(MouseEvent e) {
-	    gameManager.HandleBoardClick(Position.MouseToBoardPosition(e.getX(), e.getY(), gameManager.GetBoardPanel().GetTileSize()), e.isShiftDown(), e.isControlDown());
+
+		boolean shiftDown = e.isShiftDown();
+		boolean activateSkill = (e.getButton() == MouseEvent.BUTTON3);
+
+		gameManager.HandleBoardClick(
+				Position.MouseToBoardPosition(e.getX(), e.getY(), gameManager.GetBoardPanel().GetTileSize()),
+				shiftDown,
+				activateSkill);
 	}
 
 	@Override

@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import core.interfaces.IActivatable;
+import core.interfaces.IFusable;
 import core.interfaces.IMovable;
 import core.lists.GameState;
 import core.lists.PieceType;
@@ -41,7 +42,7 @@ public class GameManager {
 		this.isWhiteTurn = !this.isWhiteTurn;
 	}
 	//GAME CONTROL
-	public void HandleBoardClick(Position position, boolean isShiftDown, boolean isCtrlDown) {
+	public void HandleBoardClick(Position position, boolean isShiftDown, boolean activateSkill) {	
 		BasePiece piece = this.board.GetPieceAtPosition(position);
 		
 		switch (this.currentState) {
@@ -52,7 +53,7 @@ public class GameManager {
 				this.HandleIdleState(position);
 				break;
 			case SELECTED_PIECE:
-				this.HandleSelectedPieceState(position, isShiftDown, isCtrlDown);
+				this.HandleSelectedPieceState(position, isShiftDown, activateSkill);
 				break;
 			case CHOOSING_TARGET:
 				if (piece != null) {
@@ -67,7 +68,7 @@ public class GameManager {
 		}
 	}
 	
-	private void HandleSelectedPieceState(Position position, boolean isShiftDown, boolean isCtrlDown) {
+	private void HandleSelectedPieceState(Position position, boolean isShiftDown, boolean activateSkill) {
 	    BasePiece chosenPiece = this.board.GetChosenPiece();
 	    
 	    if (chosenPiece == null) {
@@ -77,36 +78,33 @@ public class GameManager {
 
 	    boolean actionTaken = false;
 
-	    if (isCtrlDown) {
-	        if (chosenPiece instanceof IActivatable) {
-	            IActivatable activatablePiece = (IActivatable) chosenPiece;
-	            if (activatablePiece.GetValidActivationSquares(this.board).contains(position)) {
-	                activatablePiece.OnActivate(this.board, position);
-	                actionTaken = true;
-	            }
-	        }
+	    if (activateSkill && chosenPiece instanceof IActivatable) {
+            IActivatable activatablePiece = (IActivatable) chosenPiece;
+            if (activatablePiece.GetValidActivationSquares(this.board).contains(position)) {
+                activatablePiece.OnActivate(this.board, position);
+                actionTaken = true;
+            }
 	    } 
 	    else if (chosenPiece instanceof IMovable) {
 	        IMovable movablePiece = (IMovable) chosenPiece;
 	        MoveResult moves = movablePiece.GetReachableSquares(this.board);
 
 	        if (moves.reachableSquares.contains(position)) {
-	            this.board.MovePiece(chosenPiece.GetPosition(), position);
-	            actionTaken = true;
+	            actionTaken = movablePiece.Move(this.board, position);
 	        } 
 	        else if (moves.capturableSquares.contains(position)) {
-	            // isShiftDown vẫn quản lý việc chọn chém hay bắn
-	            this.board.AttackPiece(position, chosenPiece, isShiftDown); 
-	            actionTaken = true;
+	        	actionTaken = movablePiece.Capture(this.board, position, isShiftDown);
 	        }
 	    }
-
+	    
+	    if (actionTaken) {
+	    	this.board.GetChosenPiece().OnMoveEnd(board);
+	        this.ChangeTurn();
+	    }
+	    
 	    this.board.SetChosenPiece(null);
 	    this.ChangeState(GameState.IDLE);
 
-	    if (actionTaken) {
-	        this.ChangeTurn();
-	    }
 	}
 	
 	private void HandleIdleState(Position position) {

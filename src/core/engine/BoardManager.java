@@ -61,8 +61,10 @@ public final class BoardManager {
 	}
 	
 	public void PlacePiece(Position position, BasePiece piece) {
-		if (isValidSquare(position))
-		board[position.x][position.y] = piece; 
+		if (isValidSquare(position)) {
+			board[position.x][position.y] = piece; 
+			piece.SetPosition(position);
+		}
 	}
 	
 	public void RemovePiece(Position position) {
@@ -84,8 +86,13 @@ public final class BoardManager {
 		if (target != null && target.TakeDamage(1, piece, this)) {
 			target.OnBeingCaptured(this, piece);
 			BasePiece attacker = piece.OnCapture(board[position.x][position.y]);
+			
 			if (attacker != null && !isShooting) {
-				this.MovePiece(piece.GetPosition(), position);
+				this.RemovePiece(piece.GetPosition());
+				this.PlacePiece(position, attacker);
+			}
+			else {
+				this.RemovePiece(position);
 			}
 			return true;
 		}
