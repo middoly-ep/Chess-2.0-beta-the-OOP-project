@@ -1,0 +1,181 @@
+Mẫu: Name, move pattern, attack pattern, skill
+(Active skilla cost a move to activate)
+Pawns can move 2 square when at 2 starting ranks, no en passant
+
+- Pawn:
+Normal chess Pawn move pattern
+Normal chess Pawn attack pattern
+No skill
+
+- Knight:
+Normal chess Knight move pattern
+Normal chess Knight attack pattern
+No skill
+
+- Bishop:
+Normal chess Bishop move pattern
+Normal chess Bishop attack pattern
+No skill
+
+- Rook:
+Normal chess Rook move pattern
+Normal chess Rook attack pattern
+No skill
+
+- Queen:
+Normal chess Queen move pattern
+Normal chess Queen attack pattern
+No skill
+
+- Empowered Pawn:
+Normal chess Pawn move pattern
+Normal chess Pawn attack pattern
+Active, no cooldown: Swap position with an ally piece (Trigger this OnTurnEnd at new position)
+
+- Empowered Knight:
+Normal chess Knight move pattern
+Normal chess Knight attack pattern
+Passive: Move twice each turn
+
+- Empowered Bishop:
+Normal chess Bishop move pattern
+Normal chess Bishop attack pattern
+Passive: When capture, can choose weather move to the target tile or not
+
+- Empowered Rook:
+Normal chess Rook move pattern
+Normal chess Rook attack pattern
+Passive: When capture, can choose weather move to the target tile or not
+
+- Empowered Queen:
+Normal chess Queen move pattern
+Normal chess Queen attack pattern
+Passive: When capture, can choose weather move to the target tile or not
+
+- Shield:
+Normal chess King move pattern
+Normal chess King attack pattern
+Passive: Have 2 HP (Each capture is -1HP)
+
+- Lucky shield:
+Normal chess King move pattern
+Normal chess King attack pattern
+Passive: Have 1 to 6 HP randomly chosen when initialize
+
+- King Token:
+Normal chess King move pattern
+Can't capture
+Passive: When ally king is captured, sacrifice itself to revive own King at its position with 1HP
+
+- King Enchanter:
+Can't Move
+Can't Capture
+Active: Sacrifice itself, give +1HP to ally King
+
+- Skull:
+Can't Move
+Can't Capture
+Active: Sacrifice itself, give insta-kill buff to chosen ally (insta-kill: Capture kills the enemy instantly no matter how much HP
+
+- Eater:
+Normal chess King move pattern
+Normal chess King attack pattern
+Passive: Gain +1HP each capture
+
+- Orb number 1, 2, 3, 4:
+Normal chess King move pattern
+Normal chess King attack pattern
+Passive: Can be captured by ally Orbs. When capture ally orbs, union 2 number sets of the orbs. Gain new ability with number of unique numbers on this Orb
+2 numbers: +1HP
+3 numbers: Change move and attack pattern to "Jump to any square within 2 squares range"
+4 numbers: Active: Win the game
+
+- Wall:
+Can't Move
+Can't Capture
+No ability
+
+- Three headed pawn:
+Normal chess Pawn move pattern
+Normal chess Pawn attack pattern
+Passive: Attack 3 forward squares on move end
+
+- Black Hole:
+Can't Move
+Can't Capture
+Passive: Can be captured by an ally. When captured by ally, destroy every ally pieces that is adjacent to it, give the piece captured this +1HP for each piece destroyed this way. (Can destroy own King)
+
+- Bomb:
+Normal chess King move pattern
+Can't Capture
+Passive: explode, -1HP all non-king pieces adjacent to this
+Active: -1HP, explode, deal -1HP to all non-king pieces adjacent to this
+
+- Nested Bomb:
+A bomb with 2 HP
+
+- Nuclear Bomb:
+A bomb with 2 squares exploding radius
+
+- Star:
+Move: Jump to any squares within 2 squares range
+Attack: Jump to any squares within 2 squares range
+
+- Lucky Piece:
+Can only show up on initialize phase. Give +5 bonus pieces (Actually +4, since this disappear immediately)
+
+- Clown:
+Normal chess King move pattern
+Normal chess King attack pattern
+Passive: On capture, become the captured piece but ally team
+
+- Mirror:
+?
+?
+Passive: Become a copy (moves and state) of the last moved or activated enemy piece
+
+- Defuser:
+Move: Jump to any squares within 2 squares range
+Attack: Jump to any squares within 2 squares range
+Passive: Can only capture Bombs. When capture Bomb, don't trigger the exploding ability.
+
+- Cannon:
+Move: 1 square left or right
+Attack: current column forward
+Passive: Can only shoot the target
+
+- Defuse Guidebook:
+Can't Move
+Can't Capture
+Passive: Can be captured by ally. Grant Defuse buff to ally, give ability to capture bombs without triggering the exploding ability
+
+Kings: All king moves and capture like normal chess king
+- Muscular King:
+Passive: Have 3HP
+
+- Pawn King:
+Active: Summon a Pawn on chosen blank square. Can't summon on promotion rank. 10 activations
+
+- Wall King:
+Active: Summon a Wall on chosen blank square. 10 activations
+
+- Meteor King:
+Active: Destroy a chosen non-king enemy piece in exchange of sacrificing 1 - 3 ally piece (number of pieces = random, which piece = choose). Unlimited activations
+
+- Medium King:
+Active: Revive ally died last turn in one of the adjacent blank square. Can't activate if no blank squares nearby. 3 activations
+
+- Summoner King:
+Active: Summon random piece on chosen blank square. 5 activations
+
+- Shockwave King:
+Active: Pushes enemy back (like 2048). 5 activations
+
+- Empowerer King:
+Passive: changes all normal classic chess ally pieces. Only appear when there is 3+ classic chess pieces
+
+- Archer King:
+Active: Attack in 3 forward directions. 5 activations
+
+- Clown King:
+Active: Summon a Clown on chosen blank square. 7 activations

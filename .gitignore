@@ -23,3 +23,5 @@
 hs_err_pid*
 replay_pid*
 /bin/
+SPEC_REFACTOR_CHECKLIST.txt
+SPEC_REVIEW_PIECES.txt
