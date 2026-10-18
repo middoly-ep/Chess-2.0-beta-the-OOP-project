@@ -32,5 +32,14 @@ public class ShockwaveKing extends King implements IActivatable {
 		
 		board.PushPiece(!this.isWhite);
 		activationLeft--;
+		
+		return true;
+	}
+	
+	@Override
+	public BasePiece Clone() {
+		BasePiece clone = super.Clone();
+		((ShockwaveKing)clone).activationLeft = this.activationLeft;
+		return clone;
 	}
 }

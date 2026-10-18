@@ -79,5 +79,14 @@ public class Bomb extends BasePiece implements IStepMovable, IActivatable {
 	public BasePiece OnCapture(BasePiece target) {
 		return null;
 	}
+	
+	@Override
+	public void OnBeingCaptured(BoardManager board, BasePiece attacker) {
+
+	    if (attacker == null || !attacker.HasBuff(BuffType.DEFUSE) || attacker == this) {
+	        this.Explode(board);
+	    }
+	    
+	}
 
 }

@@ -27,6 +27,19 @@ public abstract class BasePiece {
 	
 	//GETTER & SETTER
 	
+	public BasePiece Clone() {
+
+	    BasePiece clone = Factory.MakePiece(this.pieceType, new Position(this.position.x, this.position.y), this.isWhite);
+
+	    clone.hp = this.hp;
+
+	    if (this.activeBuffs != null) {
+	        clone.activeBuffs = EnumSet.copyOf(this.activeBuffs);
+	    }
+	    
+	    return clone;
+	}
+	
 	public boolean CanBeCapturedBy(BasePiece piece) {
 		return this.isWhite != piece.isWhite;
 	}

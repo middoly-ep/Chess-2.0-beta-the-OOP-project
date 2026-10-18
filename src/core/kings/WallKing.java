@@ -34,5 +34,10 @@ public class WallKing extends King implements IActivatable {
 		return true;
 	}
 
-
+	@Override
+	public BasePiece Clone() {
+		BasePiece clone = super.Clone();
+		((WallKing)clone).activationLeft = this.activationLeft;
+		return clone;
+	}
 }

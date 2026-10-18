@@ -39,5 +39,14 @@ public class PawnKing extends King implements IActivatable {
 			board.PlacePiece(position, new Pawn(position, this.isWhite));
 			activationLeft--;
 		}
+		
+		return true;
+	}
+	
+	@Override
+	public BasePiece Clone() {
+		BasePiece clone = super.Clone();
+		((PawnKing)clone).activationLeft = this.activationLeft;
+		return clone;
 	}
 }

@@ -38,7 +38,16 @@ public class SummonerKing extends King implements IActivatable {
 		if (chosenPiece instanceof Pawn) {
 			((Pawn) chosenPiece).CheckPromotion(board);
 		}
-		activationsLeft--;
+		activationLeft--;
+		
+		return true;
+	}
+	
+	@Override
+	public BasePiece Clone() {
+		BasePiece clone = super.Clone();
+		((SummonerKing)clone).activationLeft = this.activationLeft;
+		return clone;
 	}
 
 }

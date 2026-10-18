@@ -97,4 +97,15 @@ public class Orb extends BasePiece implements IStepMovable, IFusable {
 		}
 		return target;
 	}
+
+	@Override
+	public BasePiece Clone() {
+		BasePiece clone = super.Clone();
+		
+		((Orb) clone).absorbedMask = this.absorbedMask;
+		
+		
+		return clone;
+	}
+
 }

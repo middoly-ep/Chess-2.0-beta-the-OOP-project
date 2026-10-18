@@ -34,4 +34,11 @@ public class ClownKing extends King implements IActivatable {
 		return true;
 	}
 
+	@Override
+	public BasePiece Clone() {
+		BasePiece clone = super.Clone();
+		((ClownKing)clone).activationLeft = this.activationLeft;
+		return clone;
+	}
+	
 }
