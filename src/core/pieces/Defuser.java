@@ -26,5 +26,9 @@ public class Defuser extends BasePiece implements IStepMovable {
 	public boolean CanBeCapturedBy(BasePiece piece) {
 		return false;
 	}
-
+	
+	@Override
+	public boolean TakeDamage(int damage, BasePiece attacker, BoardManager board) {
+		return false;
+	}
 }
