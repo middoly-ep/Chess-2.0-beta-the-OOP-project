@@ -22,11 +22,13 @@ public class Skull extends BasePiece implements IActivatable {
 	}
 	
 	@Override
-	public void OnActivate(BoardManager board, Position position) {
+	public boolean OnActivate(BoardManager board, Position position) {
 	    BasePiece target = board.GetPieceAtPosition(position);
 	    if (target != null) {
 	        target.AddBuff(BuffType.INSTAKILL);
 	        board.RemovePiece(this.position);
 	    }
+	    
+	    return true;
 	}
 }

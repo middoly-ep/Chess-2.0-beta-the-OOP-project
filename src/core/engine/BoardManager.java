@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import core.kings.King;
+import core.lists.BuffType;
 import core.lists.PieceType;
 import core.pieces.BasePiece;
 import core.pieces.EmpoweredBishop;
@@ -11,11 +12,15 @@ import core.pieces.EmpoweredKnight;
 import core.pieces.EmpoweredPawn;
 import core.pieces.EmpoweredQueen;
 import core.pieces.EmpoweredRook;
+import core.pieces.Mirror;
 import core.utils.Position;
 
 public final class BoardManager {
 	private BasePiece[][] board = new BasePiece[8][8];
 	private BasePiece chosenPiece;
+
+	private BasePiece lastCapturedBlackPiece;
+	private BasePiece lastCapturedWhitePiece;
 	
 	
 	//GETTER & SETTER
@@ -78,26 +83,39 @@ public final class BoardManager {
 			piece.SetPosition(posB);
 			this.RemovePiece(posA);
 			this.PlacePiece(posB, piece);
+			
 		}
 	}
 	
 	public boolean AttackPiece(Position position, BasePiece piece, boolean isShooting) {
-		BasePiece target = board[position.x][position.y];
-		if (target != null && target.TakeDamage(1, piece, this)) {
-			target.OnBeingCaptured(this, piece);
-			BasePiece attacker = piece.OnCapture(board[position.x][position.y]);
-			
-			if (attacker != null && !isShooting) {
-				this.RemovePiece(piece.GetPosition());
-				this.PlacePiece(position, attacker);
-			}
-			else {
-				this.RemovePiece(position);
-			}
-			return true;
-		}
-		
-		return false;
+	    BasePiece target = board[position.x][position.y];
+	    
+	    if (target != null && target.TakeDamage(1, piece, this)) {
+	        
+	        if (target.GetColor()) {
+	            this.lastCapturedWhitePiece = target;
+	        } else {
+	            this.lastCapturedBlackPiece = target;
+	        }
+	        
+	        BasePiece attacker = piece.OnCapture(target);
+	        
+	        this.RemovePiece(position);
+	        
+	        if (attacker != null && !isShooting) {
+
+	            if (this.GetPieceAtPosition(piece.GetPosition()) == piece) {
+	                this.RemovePiece(piece.GetPosition()); 
+	                this.PlacePiece(position, attacker);   
+	            }
+	        }
+	        
+	        target.OnBeingCaptured(this, piece); 
+	        
+	        return true;
+	    }
+	    
+	    return false;
 	}
 	
 	public void SwapPiece(Position positionA, Position positionB) {
@@ -187,4 +205,24 @@ public final class BoardManager {
 			}
 		}
 	}
+	
+    public void UpdateMirrors(BasePiece lastActionPiece) {
+        if (lastActionPiece == null) return;
+        
+        boolean mirrorColor = !lastActionPiece.GetColor();
+
+        for (int i = 0; i < 8; i++) {
+            for (int j = 0; j < 8; j++) {
+                BasePiece piece = board[i][j];
+                
+                if (piece != null && piece.GetColor() == mirrorColor && piece instanceof Mirror) {
+                	BasePiece mirroredPiece = lastActionPiece.Clone();
+                	mirroredPiece.SetColor(mirrorColor);
+                	mirroredPiece.SetPosition(new Position(i, j));
+                	mirroredPiece.AddBuff(BuffType.MIRRORED);
+                    ((Mirror) piece).SetMirroredPiece(mirroredPiece);
+                }
+            }
+        }
+    }
 }

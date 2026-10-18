@@ -6,6 +6,7 @@ import java.util.List;
 import core.engine.BoardManager;
 import core.interfaces.IActivatable;
 import core.interfaces.IStepMovable;
+import core.kings.King;
 import core.lists.BuffType;
 import core.lists.PieceType;
 import core.utils.MoveDictionary;
@@ -14,14 +15,19 @@ import core.utils.Position;
 
 public class Bomb extends BasePiece implements IStepMovable, IActivatable {
 	
-	protected Position[] explodePattern = MoveDictionary.EIGHT_DIRECTIONS;
+	protected Position[] explodePattern = java.util.Arrays.copyOf(
+		    MoveDictionary.EIGHT_DIRECTIONS, 
+		    MoveDictionary.EIGHT_DIRECTIONS.length + 1
+		);
 	
 	public Bomb(int hp, Position position, boolean isWhite, PieceType pieceType) {
 		super(hp, position, isWhite, pieceType);
+		explodePattern[explodePattern.length - 1] = new Position(0, 0);
 	}
 	
 	public Bomb(Position position, boolean isWhite) {
 		super(1, position, isWhite, PieceType.BOMB);
+		explodePattern[explodePattern.length - 1] = new Position(0, 0);
 	}
 
 	@Override
@@ -37,27 +43,37 @@ public class Bomb extends BasePiece implements IStepMovable, IActivatable {
 		res.add(this.position);
 		return res;
 	}
-	@Override
-	public void OnActivate(BoardManager board, Position position) {
-		
-		if (this.hp <= 0) board.RemovePiece(position);
-		for (Position pos : this.explodePattern) {
-			Position nextPosition = new Position(position.x + pos.x, position.y + pos.y);
-			if (board.isValidSquare(nextPosition)) {
-				board.AttackPiece(nextPosition, this, true);
-			}
-		}
-		return;
-	}
 	
-	@Override
-	public boolean TakeDamage(int damage, BasePiece attacker, BoardManager board) {
-		this.hp -= damage;
-		if (!(attacker.HasBuff(BuffType.DEFUSE))) {
-			this.OnActivate(board, this.position);
-		}
-		return this.hp <= 0;
-	}
+    private void Explode(BoardManager board) {
+        for (Position pos : this.explodePattern) {
+            Position nextPosition = new Position(this.GetPosition().x + pos.x, this.GetPosition().y + pos.y);
+            
+            if (board.isValidSquare(nextPosition)) {
+                BasePiece target = board.GetPieceAtPosition(nextPosition);
+                if (target != null && !(target instanceof King) && target != this) {
+                    board.AttackPiece(nextPosition, this, true);
+                }
+            }
+        }
+    }
+
+    @Override
+    public boolean TakeDamage(int damage, BasePiece attacker, BoardManager board) {
+        this.hp -= damage; 
+
+        if (this.hp > 0 && (attacker == null || !attacker.HasBuff(BuffType.DEFUSE) || attacker == this)) {
+            this.Explode(board);
+        }
+
+        return this.hp <= 0;
+    }
+
+    @Override
+    public boolean OnActivate(BoardManager board, Position position) {
+        board.AttackPiece(this.GetPosition(), this, true);
+        
+        return true;
+    }
 	
 	@Override
 	public BasePiece OnCapture(BasePiece target) {

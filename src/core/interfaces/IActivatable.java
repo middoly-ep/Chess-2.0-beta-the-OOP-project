@@ -7,5 +7,5 @@ import core.utils.Position;
 
 public interface IActivatable {
 	public List<Position> GetValidActivationSquares(BoardManager board);
-	public void OnActivate(BoardManager board, Position position);
+	public boolean OnActivate(BoardManager board, Position position);
 }

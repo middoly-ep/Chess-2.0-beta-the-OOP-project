@@ -23,12 +23,13 @@ public class KingEnchanter extends BasePiece implements IActivatable {
 	}
 
 	@Override
-	public void OnActivate(BoardManager board, Position position) {
+	public boolean OnActivate(BoardManager board, Position position) {
 		BasePiece king = board.GetKing(this.isWhite);
 		if (king != null) {
 			king.Heal(1);
 		}
 		board.RemovePiece(this.position);
+		return true;
 	}
 
 }

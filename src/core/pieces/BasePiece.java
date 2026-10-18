@@ -4,6 +4,8 @@ import java.util.EnumSet;
 import java.util.Set;
 
 import core.engine.BoardManager;
+import core.engine.Factory;
+import core.interfaces.IFusable;
 import core.lists.BuffType;
 import core.lists.PieceType;
 import core.utils.Position;
@@ -87,7 +89,9 @@ public abstract class BasePiece {
 		
 	}
 	
-	public void OnBeingCaptured(BoardManager board, BasePiece piece) {
-		
+	public void OnBeingCaptured(BoardManager board, BasePiece attacker) {
+		if (this instanceof IFusable && this.isWhite == attacker.GetColor()) {
+			((IFusable)this).OnFusion(attacker, board);
+		}
 	}
 }

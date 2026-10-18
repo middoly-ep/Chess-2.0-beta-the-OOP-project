@@ -1,10 +1,12 @@
 package core.kings;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import core.engine.BoardManager;
 import core.interfaces.IActivatable;
 import core.lists.PieceType;
+import core.pieces.BasePiece;
 import core.pieces.Pawn;
 import core.utils.Position;
 
@@ -22,19 +24,20 @@ public class PawnKing extends King implements IActivatable {
 	
 	@Override
 	public List<Position> GetValidActivationSquares(BoardManager board) {
+		if (this.activationLeft <= 0) return new ArrayList<>();
+		
 		List<Position> res = board.GetBlankSquares();
 		res.removeIf(pos -> !summonableRow(pos.x));
 		return res;
 	}
 
 	@Override
-	public void OnActivate(BoardManager board, Position position) {
-		if (activationLeft <= 0) return;
+	public boolean OnActivate(BoardManager board, Position position) {
+		if (activationLeft <= 0) return true;
 		
 		if (summonableRow(position.x)) {
 			board.PlacePiece(position, new Pawn(position, this.isWhite));
 			activationLeft--;
 		}
 	}
-
 }

@@ -6,6 +6,7 @@ import java.util.List;
 import core.engine.BoardManager;
 import core.interfaces.IActivatable;
 import core.lists.PieceType;
+import core.pieces.BasePiece;
 import core.utils.Position;
 
 public class ShockwaveKing extends King implements IActivatable {
@@ -18,17 +19,18 @@ public class ShockwaveKing extends King implements IActivatable {
 
 	@Override
 	public List<Position> GetValidActivationSquares(BoardManager board) {
+		if (this.activationLeft <= 0) return new ArrayList<>();
+		
 		List<Position> res = new ArrayList<>();
 		res.add(this.position);
 		return res;
 	}
 
 	@Override
-	public void OnActivate(BoardManager board, Position position) {
-		if (activationLeft <= 0) return;
+	public boolean OnActivate(BoardManager board, Position position) {
+		if (activationLeft <= 0) return true;
 		
 		board.PushPiece(!this.isWhite);
 		activationLeft--;
 	}
-
 }

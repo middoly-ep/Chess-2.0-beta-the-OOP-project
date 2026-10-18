@@ -5,7 +5,6 @@ import java.util.Arrays;
 import java.util.List;
 
 import core.interfaces.IActivatable;
-import core.interfaces.IFusable;
 import core.interfaces.IMovable;
 import core.lists.GameState;
 import core.lists.PieceType;
@@ -20,6 +19,7 @@ public class GameManager {
 	private boolean isWhiteTurn;
 	private int blackAvailableSwaps;
 	private BoardPanel boardPanel;
+	private boolean isSkillLocked;
 	
 	public GameManager() {
 		this.board = new BoardManager();
@@ -43,7 +43,6 @@ public class GameManager {
 	}
 	//GAME CONTROL
 	public void HandleBoardClick(Position position, boolean isShiftDown, boolean activateSkill) {	
-		BasePiece piece = this.board.GetPieceAtPosition(position);
 		
 		switch (this.currentState) {
 			case BLACK_INITIAL_SWAP:
@@ -56,33 +55,69 @@ public class GameManager {
 				this.HandleSelectedPieceState(position, isShiftDown, activateSkill);
 				break;
 			case CHOOSING_TARGET:
-				if (piece != null) {
-					this.ChangeState(GameState.SELECTED_PIECE);
-				}
-				else {
-					this.ChangeState(GameState.IDLE);
-				}
+				HandleChoosingTargetState(position);
 				break;
 			default:
 				break;
 		}
 	}
 	
-	private void HandleSelectedPieceState(Position position, boolean isShiftDown, boolean activateSkill) {
+	private void HandleChoosingTargetState(Position position) {
 	    BasePiece chosenPiece = this.board.GetChosenPiece();
-	    
 	    if (chosenPiece == null) {
 	        this.ChangeState(GameState.IDLE);
 	        return;
 	    }
 
+	    boolean isValidClick = false;
+	    boolean actionTaken = false;
+
+	    if (this.isSkillLocked && chosenPiece instanceof IActivatable) {
+	        IActivatable activatablePiece = (IActivatable) chosenPiece;
+	        if (activatablePiece.GetValidActivationSquares(this.board).contains(position)) {
+	            actionTaken = activatablePiece.OnActivate(this.board, position);
+	            isValidClick = true;
+	        }
+	    } 
+	    else if (!this.isSkillLocked && chosenPiece instanceof IMovable) {
+	        IMovable movablePiece = (IMovable) chosenPiece;
+	        MoveResult moves = movablePiece.GetReachableSquares(this.board);
+
+	        if (moves.reachableSquares.contains(position)) {
+	            actionTaken = movablePiece.Move(this.board, position);
+	            isValidClick = true;
+	        } 
+	        else if (moves.capturableSquares.contains(position)) {
+	            actionTaken = movablePiece.Capture(this.board, position, false);
+	            isValidClick = true;
+	        }
+	    }
+
+	    if (isValidClick) {
+	        if (actionTaken) {
+	            this.board.GetChosenPiece().OnMoveEnd(this.board);
+	            
+	            this.board.UpdateMirrors(chosenPiece);
+	            
+	            this.ChangeTurn();
+	            this.board.SetChosenPiece(null);
+	            this.isSkillLocked = false; 
+	            this.ChangeState(GameState.IDLE);
+	        }
+	    }
+	    
+	}
+	
+	private void HandleSelectedPieceState(Position position, boolean isShiftDown, boolean activateSkill) {
+	    BasePiece chosenPiece = this.board.GetChosenPiece();
+	    boolean isValidClick = false;
 	    boolean actionTaken = false;
 
 	    if (activateSkill && chosenPiece instanceof IActivatable) {
             IActivatable activatablePiece = (IActivatable) chosenPiece;
             if (activatablePiece.GetValidActivationSquares(this.board).contains(position)) {
-                activatablePiece.OnActivate(this.board, position);
-                actionTaken = true;
+                actionTaken = activatablePiece.OnActivate(this.board, position);
+                isValidClick = true;
             }
 	    } 
 	    else if (chosenPiece instanceof IMovable) {
@@ -91,20 +126,33 @@ public class GameManager {
 
 	        if (moves.reachableSquares.contains(position)) {
 	            actionTaken = movablePiece.Move(this.board, position);
+	            isValidClick = true;
 	        } 
 	        else if (moves.capturableSquares.contains(position)) {
 	        	actionTaken = movablePiece.Capture(this.board, position, isShiftDown);
+	        	isValidClick = true;
 	        }
 	    }
 	    
-	    if (actionTaken) {
-	    	this.board.GetChosenPiece().OnMoveEnd(board);
-	        this.ChangeTurn();
+	    if (isValidClick) {
+		    if (actionTaken) {
+		    	this.board.UpdateMirrors(chosenPiece);
+		    	
+		    	this.board.GetChosenPiece().OnMoveEnd(board);
+		        this.ChangeTurn();
+		        this.board.SetChosenPiece(null);
+			    this.ChangeState(GameState.IDLE);
+		    }
+		    else {
+		    	this.isSkillLocked = activateSkill;
+		    	this.ChangeState(GameState.CHOOSING_TARGET);
+		    }
+	    }
+	    else {
+	    	this.board.SetChosenPiece(null);
+	    	this.ChangeState(GameState.IDLE);
 	    }
 	    
-	    this.board.SetChosenPiece(null);
-	    this.ChangeState(GameState.IDLE);
-
 	}
 	
 	private void HandleIdleState(Position position) {
