@@ -1,14 +1,15 @@
 package core.engine;
 
+import core.enums.PieceType;
 import core.kings.ArcherKing;
 import core.kings.ClownKing;
 import core.kings.EmpowererKing;
+import core.kings.MeteorKing;
 import core.kings.MuscularKing;
 import core.kings.PawnKing;
 import core.kings.ShockwaveKing;
 import core.kings.SummonerKing;
 import core.kings.WallKing;
-import core.lists.PieceType;
 import core.pieces.BasePiece;
 import core.pieces.Bishop;
 import core.pieces.BlackHole;
@@ -89,7 +90,7 @@ public class Factory {
             case PAWN_KING: return new PawnKing(position, isWhite);
             case WALL_KING: return new WallKing(position, isWhite);
             //case METEOR_KING: return new MeteorKing(position, isWhite);
-            //case MEDIUM_KING: return new MediumKing(position, isWhite);
+            case MEDIUM_KING: return new MediumKing(position, isWhite);
             case SUMMONER_KING: return new SummonerKing(position, isWhite);
             case SHOCKWAVE_KING: return new ShockwaveKing(position, isWhite);
             case EMPOWERER_KING: return new EmpowererKing(position, isWhite);
