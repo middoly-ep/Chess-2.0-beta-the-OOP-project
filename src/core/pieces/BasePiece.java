@@ -55,6 +55,10 @@ public abstract class BasePiece {
 	public boolean GetColor() {
 		return this.isWhite;
 	}
+
+	public int GetHP() {
+		return this.hp;
+	}
 	
 	public void SetColor(boolean color) {
 		this.isWhite = color;

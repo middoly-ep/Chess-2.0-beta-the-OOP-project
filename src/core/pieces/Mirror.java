@@ -130,6 +130,14 @@ public class Mirror extends BasePiece implements IActivatable, IMovable {
 	    }
 	    return false;
 	}
+
+	@Override
+	public int GetActivationLeft() {
+		if (mirroredPiece != null && mirroredPiece instanceof IActivatable) {
+	        return ((IActivatable)mirroredPiece).GetActivationLeft();
+	    }
+		return -1;
+	}
 	
 	@Override
 	public MoveResult GetReachableSquares(BoardManager board) {

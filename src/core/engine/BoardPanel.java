@@ -3,10 +3,13 @@ package core.engine;
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.RenderingHints;
+import java.awt.geom.Path2D;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
@@ -56,6 +59,91 @@ public class BoardPanel extends JPanel {
         }
         return imageCache.get(fileName);
     }
+
+    private void DrawHeart(Graphics2D g2d, int x, int y, int size) {
+        // Heart built from a parametric polygon so it scales cleanly with tile size.
+        Path2D.Float heart = new Path2D.Float();
+        for (int i = 0; i <= 100; i++) {
+            double t = (Math.PI * 2.0 * i) / 100.0;
+            double px = 16 * Math.pow(Math.sin(t), 3);
+            double py = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+
+            double normalizedX = (px + 16.0) / 32.0;
+            double normalizedY = (17.0 - py) / 30.0;
+
+            float drawX = (float) (x + normalizedX * size);
+            float drawY = (float) (y + normalizedY * size);
+            if (i == 0) {
+                heart.moveTo(drawX, drawY);
+            } else {
+                heart.lineTo(drawX, drawY);
+            }
+        }
+        heart.closePath();
+
+        g2d.setColor(new Color(220, 20, 60));
+        g2d.fill(heart);
+    }
+
+    private void DrawPieceHP(Graphics2D g2d, BasePiece piece, int tileX, int tileY) {
+        int hp = Math.max(0, piece.GetHP());
+        if (hp == 0) return;
+
+        int heartSize = Math.max(1, TILE_SIZE / 10);
+        for (int i = 0; i < hp; i++) {
+            int row = i / 10;
+            int col = i % 10;
+            int drawX = tileX + col * heartSize;
+            int drawY = tileY + row * heartSize;
+            DrawHeart(g2d, drawX, drawY, heartSize);
+        }
+    }
+
+    private void DrawPieceActivationLeft(Graphics2D g2d, BasePiece piece, int tileX, int tileY) {
+        if (!(piece instanceof IActivatable)) return;
+
+        int activationLeft = ((IActivatable) piece).GetActivationLeft();
+        if (activationLeft < 0) return;
+
+        int heartSize = Math.max(1, TILE_SIZE / 10);
+        Font originalFont = g2d.getFont();
+        g2d.setFont(originalFont.deriveFont((float) heartSize));
+        FontMetrics metrics = g2d.getFontMetrics();
+
+        String text = String.valueOf(activationLeft);
+        int textWidth = metrics.stringWidth(text);
+        int drawX = tileX + TILE_SIZE - textWidth - 1;
+        int drawY = tileY + TILE_SIZE - 1;
+
+        g2d.setColor(new Color(0, 0, 0, 180));
+        g2d.drawString(text, drawX + 1, drawY + 1);
+        g2d.setColor(new Color(255, 255, 255));
+        g2d.drawString(text, drawX, drawY);
+
+        g2d.setFont(originalFont);
+    }
+
+    private void DrawPieceBuffs(Graphics2D g2d, BasePiece piece, int tileX, int tileY) {
+        int iconSize = Math.max(1, TILE_SIZE / 10);
+        int iconY = tileY + TILE_SIZE - iconSize;
+        int iconX = tileX;
+        String colorPrefix = piece.GetColor() ? "W_" : "B_";
+
+        if (piece.HasBuff(BuffType.DEFUSE)) {
+            Image defuseImg = GetCachedImage(colorPrefix + "DEFUSER.png");
+            if (defuseImg != null) {
+                g2d.drawImage(defuseImg, iconX, iconY, iconSize, iconSize, null);
+            }
+            iconX += iconSize;
+        }
+
+        if (piece.HasBuff(BuffType.INSTAKILL)) {
+            Image skullImg = GetCachedImage(colorPrefix + "SKULL.png");
+            if (skullImg != null) {
+                g2d.drawImage(skullImg, iconX, iconY, iconSize, iconSize, null);
+            }
+        }
+    }
     
     private void DrawBoard(Graphics2D g2d) {
     	for (int row = 0; row < ROWS; row++) {
@@ -98,6 +186,10 @@ public class BoardPanel extends JPanel {
                             g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1.0f));
                         }
                     }
+
+                    DrawPieceHP(g2d, piece, col * TILE_SIZE, row * TILE_SIZE);
+                    DrawPieceActivationLeft(g2d, piece, col * TILE_SIZE, row * TILE_SIZE);
+                    DrawPieceBuffs(g2d, piece, col * TILE_SIZE, row * TILE_SIZE);
                 }
             }
         }

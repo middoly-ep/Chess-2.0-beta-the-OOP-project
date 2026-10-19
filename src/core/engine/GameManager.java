@@ -63,6 +63,8 @@ public class GameManager {
 	}
 	
 	private void HandleChoosingTargetState(Position position) {
+		boardPanel.repaint();
+		
 	    BasePiece chosenPiece = this.board.GetChosenPiece();
 	    if (chosenPiece == null) {
 	        this.ChangeState(GameState.IDLE);

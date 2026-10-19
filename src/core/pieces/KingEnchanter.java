@@ -32,4 +32,9 @@ public class KingEnchanter extends BasePiece implements IActivatable {
 		return true;
 	}
 
+	@Override
+	public int GetActivationLeft() {
+		return -1;
+	}
+
 }

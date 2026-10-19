@@ -88,5 +88,10 @@ public class Bomb extends BasePiece implements IStepMovable, IActivatable {
 	    }
 	    
 	}
+	
+	@Override
+	public int GetActivationLeft() {
+		return -1;
+	}
 
 }

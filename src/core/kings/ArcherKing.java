@@ -55,6 +55,11 @@ public class ArcherKing extends King implements IActivatable {
 	}
 
 	@Override
+	public int GetActivationLeft() {
+		return this.activationLeft;
+	}
+
+	@Override
 	public BasePiece Clone() {
 		BasePiece clone = super.Clone();
 		((ArcherKing)clone).activationLeft = this.activationLeft;

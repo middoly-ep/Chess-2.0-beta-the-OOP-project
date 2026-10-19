@@ -35,6 +35,11 @@ public class ShockwaveKing extends King implements IActivatable {
 		
 		return true;
 	}
+
+	@Override
+	public int GetActivationLeft() {
+		return this.activationLeft;
+	}
 	
 	@Override
 	public BasePiece Clone() {
