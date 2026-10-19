@@ -2,7 +2,6 @@ package core;
 
 import javax.swing.JFrame;
 
-import core.engine.BoardManager;
 import core.engine.BoardPanel;
 import core.engine.GameManager;
 import core.engine.InputHandler;
@@ -13,7 +12,6 @@ public class Main {
     public static void main(String[] args) {
         new PiecePoolManager();
         GameManager gameManager = new GameManager();
-        BoardManager board = gameManager.GetBoard();
         
         
         BoardPanel boardPanel = gameManager.GetBoardPanel();
