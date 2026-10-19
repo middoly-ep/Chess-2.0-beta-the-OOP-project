@@ -1,7 +1,7 @@
 package core.kings;
 
 import core.engine.BoardManager;
-import core.lists.PieceType;
+import core.enums.PieceType;
 import core.utils.Position;
 
 public class EmpowererKing extends King {

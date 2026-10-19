@@ -3,9 +3,9 @@ package core.pieces;
 import java.util.List;
 
 import core.engine.BoardManager;
+import core.enums.BuffType;
+import core.enums.PieceType;
 import core.interfaces.IActivatable;
-import core.lists.BuffType;
-import core.lists.PieceType;
 import core.utils.Position;
 
 public class Skull extends BasePiece implements IActivatable {

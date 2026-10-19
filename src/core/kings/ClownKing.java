@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import core.engine.BoardManager;
+import core.enums.PieceType;
 import core.interfaces.IActivatable;
-import core.lists.PieceType;
 import core.pieces.BasePiece;
 import core.pieces.Clown;
 import core.utils.Position;

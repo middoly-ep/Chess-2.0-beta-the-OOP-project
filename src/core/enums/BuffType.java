@@ -1,4 +1,4 @@
-package core.lists;
+package core.enums;
 
 public enum BuffType {
 	INSTAKILL,

@@ -5,9 +5,9 @@ import java.util.Set;
 
 import core.engine.BoardManager;
 import core.engine.Factory;
+import core.enums.BuffType;
+import core.enums.PieceType;
 import core.interfaces.IFusable;
-import core.lists.BuffType;
-import core.lists.PieceType;
 import core.utils.Position;
 
 public abstract class BasePiece {

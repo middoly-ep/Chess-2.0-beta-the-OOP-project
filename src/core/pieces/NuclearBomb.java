@@ -1,6 +1,6 @@
 package core.pieces;
 
-import core.lists.PieceType;
+import core.enums.PieceType;
 import core.utils.MoveDictionary;
 import core.utils.Position;
 

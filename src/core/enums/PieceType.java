@@ -1,4 +1,4 @@
-package core.lists;
+package core.enums;
 
 public enum PieceType {
 	PAWN(10),
@@ -40,8 +40,8 @@ public enum PieceType {
 	MUSCULAR_KING,
 	PAWN_KING,
 	WALL_KING,
-	//METEOR_KING,
-	//MEDIUM_KING,
+	METEOR_KING,
+	MEDIUM_KING,
 	SUMMONER_KING,
 	SHOCKWAVE_KING,
 	EMPOWERER_KING,

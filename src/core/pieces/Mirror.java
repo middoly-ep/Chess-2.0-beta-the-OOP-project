@@ -3,10 +3,10 @@ package core.pieces;
 import java.util.List;
 
 import core.engine.BoardManager;
+import core.enums.BuffType;
+import core.enums.PieceType;
 import core.interfaces.IActivatable;
 import core.interfaces.IMovable;
-import core.lists.BuffType;
-import core.lists.PieceType;
 import core.utils.MoveResult;
 import core.utils.Position;
 

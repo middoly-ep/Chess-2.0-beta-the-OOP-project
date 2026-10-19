@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import core.engine.BoardManager;
+import core.enums.PieceType;
 import core.interfaces.IActivatable;
-import core.lists.PieceType;
 import core.utils.Position;
 
 public class KingEnchanter extends BasePiece implements IActivatable {

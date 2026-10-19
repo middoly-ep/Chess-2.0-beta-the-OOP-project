@@ -1,6 +1,6 @@
 package core.kings;
 
-import core.lists.PieceType;
+import core.enums.PieceType;
 import core.utils.Position;
 
 public class MuscularKing extends King {

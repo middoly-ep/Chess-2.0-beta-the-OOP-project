@@ -1,9 +1,9 @@
 package core.pieces;
 
 import core.engine.BoardManager;
+import core.enums.BuffType;
+import core.enums.PieceType;
 import core.interfaces.IFusable;
-import core.lists.BuffType;
-import core.lists.PieceType;
 import core.utils.Position;
 
 public class DefuseGuidebook extends BasePiece implements IFusable{

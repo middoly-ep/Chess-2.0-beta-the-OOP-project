@@ -1,7 +1,7 @@
 package core.pieces;
 
+import core.enums.PieceType;
 import core.interfaces.IShootable;
-import core.lists.PieceType;
 import core.utils.Position;
 
 public class EmpoweredQueen extends Queen implements IShootable {

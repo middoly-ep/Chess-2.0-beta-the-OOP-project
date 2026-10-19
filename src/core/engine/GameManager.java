@@ -4,10 +4,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import core.enums.GameState;
+import core.enums.PieceType;
 import core.interfaces.IActivatable;
 import core.interfaces.IMovable;
-import core.lists.GameState;
-import core.lists.PieceType;
 import core.pieces.BasePiece;
 import core.utils.MoveResult;
 import core.utils.Position;

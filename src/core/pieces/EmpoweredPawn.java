@@ -1,7 +1,7 @@
 package core.pieces;
 
 import core.interfaces.ISwappable;
-import core.lists.PieceType;
+import core.enums.PieceType;
 import core.utils.Position;
 
 public class EmpoweredPawn extends Pawn implements ISwappable {

@@ -1,8 +1,8 @@
 package core.pieces;
 
 import core.engine.BoardManager;
+import core.enums.PieceType;
 import core.interfaces.IMovable;
-import core.lists.PieceType;
 import core.utils.MoveResult;
 import core.utils.Position;
 

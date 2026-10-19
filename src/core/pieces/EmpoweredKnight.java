@@ -1,7 +1,7 @@
 package core.pieces;
 
 import core.engine.BoardManager;
-import core.lists.PieceType;
+import core.enums.PieceType;
 import core.utils.Position;
 
 public class EmpoweredKnight extends Knight{

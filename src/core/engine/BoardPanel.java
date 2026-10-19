@@ -15,9 +15,9 @@ import java.util.Map;
 import javax.imageio.ImageIO;
 import javax.swing.JPanel;
 
+import core.enums.BuffType;
 import core.interfaces.IActivatable;
 import core.interfaces.IMovable;
-import core.lists.BuffType;
 import core.pieces.BasePiece;
 import core.utils.MoveResult;
 import core.utils.Position; // Khả năng cao Position nằm ở đây hoặc core.utils
