@@ -11,12 +11,10 @@ public class ThreeHeadedPawn extends Pawn {
 	
 	@Override
 	public void OnMoveEnd(BoardManager board) {
-		this.CheckPromotion(board);
-		
-		//Sweep Attack
+		// Sweep attack: same forward direction as Pawn movement.
 		int direction;
-		if (this.isWhite) direction = 1;
-		else direction = -1;
+		if (this.isWhite) direction = -1;
+		else direction = 1;
 		
 		Position[] AttackedSquares = {
 			new Position(this.position.x + direction, this.position.y - 1),
@@ -25,7 +23,13 @@ public class ThreeHeadedPawn extends Pawn {
 		};
 		
 		for (Position pos : AttackedSquares) {
-			if (board.isValidSquare(pos)) board.AttackPiece(pos, this, true);
+			if (!board.isValidSquare(pos)) continue;
+			BasePiece target = board.GetPieceAtPosition(pos);
+			if (target != null && target.CanBeCapturedBy(this)) {
+				board.AttackPiece(pos, this, true);
+			}
 		}
+
+		super.OnMoveEnd(board);
 	}
 }

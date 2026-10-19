@@ -18,7 +18,7 @@ public class ArcherKing extends King implements IActivatable {
 		activationLeft = 5;
 		
 		int forward;
-		if (isWhite) forward = 1; else forward = -1;
+		if (isWhite) forward = -1; else forward = 1;
 		for (int i = -1; i <= 1; i++) {
 			attackDirections.add(new Position(forward, i));
 		}
