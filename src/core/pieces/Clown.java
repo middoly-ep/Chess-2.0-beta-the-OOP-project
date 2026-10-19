@@ -2,6 +2,7 @@ package core.pieces;
 
 import core.engine.BoardManager;
 import core.enums.PieceType;
+import core.interfaces.IFusable;
 import core.interfaces.IStepMovable;
 import core.utils.MoveDictionary;
 import core.utils.MoveResult;
@@ -20,6 +21,9 @@ public class Clown extends BasePiece implements IStepMovable{
 	
 	@Override
 	public BasePiece OnCapture(BasePiece target) {
+		if (target instanceof IFusable && target.GetColor() == this.isWhite) {
+			return this;
+		}
 		target.SetColor(this.isWhite);
 		return target;
 	}

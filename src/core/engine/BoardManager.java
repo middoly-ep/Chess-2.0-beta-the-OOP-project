@@ -3,9 +3,9 @@ package core.engine;
 import java.util.ArrayList;
 import java.util.List;
 
+import core.enums.BuffType;
+import core.enums.PieceType;
 import core.kings.King;
-import core.lists.BuffType;
-import core.lists.PieceType;
 import core.pieces.BasePiece;
 import core.pieces.EmpoweredBishop;
 import core.pieces.EmpoweredKnight;
@@ -45,6 +45,14 @@ public final class BoardManager {
 	
 	public BasePiece GetChosenPiece() {
 		return this.chosenPiece;
+	}
+	
+	public BasePiece GetLastCapturedPiece(boolean color) {
+		if (color) {
+			return this.lastCapturedWhitePiece;
+		} else {
+			return this.lastCapturedBlackPiece;
+		}
 	}
 	
 	public void SetChosenPiece(BasePiece piece) {
@@ -89,29 +97,36 @@ public final class BoardManager {
 	
 	public boolean AttackPiece(Position position, BasePiece piece, boolean isShooting) {
 	    BasePiece target = board[position.x][position.y];
-	    
-	    if (target != null && target.TakeDamage(1, piece, this)) {
+	    if (target == null) return false;
+
+	    BasePiece pristineTarget = target.Clone();
+
+	    int damageToApply = 1;
+	    if (piece != null && piece.HasBuff(BuffType.INSTAKILL)) {
+	        damageToApply = target.GetHP(); 
+	    }
+
+	    if (target.TakeDamage(damageToApply, piece, this)) {
 	        
 	        if (target.GetColor()) {
 	            this.lastCapturedWhitePiece = target;
 	        } else {
 	            this.lastCapturedBlackPiece = target;
 	        }
-	        
-	        BasePiece attacker = piece.OnCapture(target);
-	        
+
+	        BasePiece attacker = piece.OnCapture(pristineTarget);
+
 	        this.RemovePiece(position);
 	        
 	        if (attacker != null && !isShooting) {
-
 	            if (this.GetPieceAtPosition(piece.GetPosition()) == piece) {
-	                this.RemovePiece(piece.GetPosition()); 
-	                this.PlacePiece(position, attacker);   
+	                this.RemovePiece(piece.GetPosition());
+	                this.PlacePiece(position, attacker);
 	            }
 	        }
-	        
-	        target.OnBeingCaptured(this, piece); 
-	        
+
+	        target.OnBeingCaptured(this, piece);
+
 	        return true;
 	    }
 	    
