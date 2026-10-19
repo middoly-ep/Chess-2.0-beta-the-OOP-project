@@ -4,6 +4,7 @@ import core.enums.PieceType;
 import core.kings.ArcherKing;
 import core.kings.ClownKing;
 import core.kings.EmpowererKing;
+import core.kings.MediumKing;
 import core.kings.MeteorKing;
 import core.kings.MuscularKing;
 import core.kings.PawnKing;
@@ -89,7 +90,7 @@ public class Factory {
             case MUSCULAR_KING: return new MuscularKing(position, isWhite);
             case PAWN_KING: return new PawnKing(position, isWhite);
             case WALL_KING: return new WallKing(position, isWhite);
-            //case METEOR_KING: return new MeteorKing(position, isWhite);
+            case METEOR_KING: return new MeteorKing(position, isWhite);
             case MEDIUM_KING: return new MediumKing(position, isWhite);
             case SUMMONER_KING: return new SummonerKing(position, isWhite);
             case SHOCKWAVE_KING: return new ShockwaveKing(position, isWhite);
