@@ -15,28 +15,30 @@ public class Orb extends BasePiece implements IStepMovable, IFusable {
 		0b0000, 0b0001, 0b0010, 0b0100, 0b1000
 	};
 	private byte absorbedMask;
-	
-	public Orb(Position position, boolean isWhite, int orbType) {
-		PieceType type;
+
+	private static PieceType ResolvePieceType(int orbType) {
 		switch (orbType) {
 		case 1:
-			type = PieceType.ORB_NUMBER_1;
-			break;
+			return PieceType.ORB_NUMBER_1;
 		case 2:
-			type = PieceType.ORB_NUMBER_2;
-			break;
+			return PieceType.ORB_NUMBER_2;
 		case 3:
-			type = PieceType.ORB_NUMBER_3;
-			break;
+			return PieceType.ORB_NUMBER_3;
 		case 4:
-			type = PieceType.ORB_NUMBER_4;
-			break;
+			return PieceType.ORB_NUMBER_4;
 		default:
-			type = PieceType.ORB;
-			break;
+			return PieceType.ORB;
 		}
-		super(1, position, isWhite, type);
-		absorbedMask = mask[orbType];
+	}
+
+	private static byte ResolveMask(int orbType) {
+		if (orbType >= 1 && orbType <= 4) return mask[orbType];
+		return 0;
+	}
+	
+	public Orb(Position position, boolean isWhite, int orbType) {
+		super(1, position, isWhite, ResolvePieceType(orbType));
+		absorbedMask = ResolveMask(orbType);
 	}
 	
 	@Override
@@ -56,8 +58,9 @@ public class Orb extends BasePiece implements IStepMovable, IFusable {
 		consumer.absorbedMask |= this.absorbedMask;
 		
 		if (consumer.absorbedMask != oldMask) {
+			int oldLevel = Integer.bitCount(oldMask);
 			int level = Integer.bitCount(consumer.absorbedMask);
-			if (level == 2) {
+			if (oldLevel < 2 && level >= 2) {
 				consumer.Heal(1);
 			}
 			else if (level == 4) {
@@ -83,6 +86,20 @@ public class Orb extends BasePiece implements IStepMovable, IFusable {
 	}
 
 	@Override
+	public boolean Capture(BoardManager board, Position target, boolean isShiftDown) {
+		BasePiece targetPiece = board.GetPieceAtPosition(target);
+		if (targetPiece instanceof Orb && targetPiece.CanBeCapturedBy(this)) {
+			((Orb) targetPiece).TryFusion(this);
+			board.RemovePiece(this.position);
+			board.RemovePiece(target);
+			board.PlacePiece(target, this);
+			return true;
+		}
+
+		return IStepMovable.super.Capture(board, target, isShiftDown);
+	}
+
+	@Override
 	public void OnFusion(BasePiece consumer, BoardManager board) {
 		if (!(consumer instanceof Orb)) return;
 		Orb consumerOrb = (Orb) consumer;
@@ -93,9 +110,9 @@ public class Orb extends BasePiece implements IStepMovable, IFusable {
 	public BasePiece OnCapture(BasePiece target) {
 		if (target instanceof Orb) {
 			Orb targetOrb = (Orb) target;
-			this.TryFusion(targetOrb);
+			targetOrb.TryFusion(this);
 		}
-		return target;
+		return this;
 	}
 
 	@Override
