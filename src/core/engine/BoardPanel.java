@@ -124,13 +124,13 @@ public class BoardPanel extends JPanel {
     }
 
     private void DrawPieceBuffs(Graphics2D g2d, BasePiece piece, int tileX, int tileY) {
-        int iconSize = Math.max(1, TILE_SIZE / 10);
+        int iconSize = Math.max(1, TILE_SIZE / 5);
         int iconY = tileY + TILE_SIZE - iconSize;
         int iconX = tileX;
         String colorPrefix = piece.GetColor() ? "W_" : "B_";
 
         if (piece.HasBuff(BuffType.DEFUSE)) {
-            Image defuseImg = GetCachedImage(colorPrefix + "DEFUSER.png");
+            Image defuseImg = GetCachedImage("DEFUSE_BUFF.png");
             if (defuseImg != null) {
                 g2d.drawImage(defuseImg, iconX, iconY, iconSize, iconSize, null);
             }
@@ -138,7 +138,7 @@ public class BoardPanel extends JPanel {
         }
 
         if (piece.HasBuff(BuffType.INSTAKILL)) {
-            Image skullImg = GetCachedImage(colorPrefix + "SKULL.png");
+            Image skullImg = GetCachedImage("INSTAKILL_BUFF.png");
             if (skullImg != null) {
                 g2d.drawImage(skullImg, iconX, iconY, iconSize, iconSize, null);
             }
