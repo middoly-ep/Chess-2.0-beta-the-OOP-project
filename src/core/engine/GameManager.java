@@ -7,12 +7,13 @@ import java.util.List;
 import core.enums.GameState;
 import core.enums.PieceType;
 import core.interfaces.IActivatable;
+import core.interfaces.IGameOverListener;
 import core.interfaces.IMovable;
 import core.pieces.BasePiece;
 import core.utils.MoveResult;
 import core.utils.Position;
 
-public class GameManager {
+public class GameManager implements IGameOverListener {
 	
 	private GameState currentState;
 	private BoardManager board;
@@ -20,6 +21,7 @@ public class GameManager {
 	private int blackAvailableSwaps;
 	private BoardPanel boardPanel;
 	private boolean isSkillLocked;
+	private GameState lastState;
 	
 	public GameManager() {
 		this.board = new BoardManager();
@@ -27,6 +29,7 @@ public class GameManager {
 		this.isWhiteTurn = false;
 		this.ChangeState(GameState.INITIALIZING);
 		this.blackAvailableSwaps = 1;
+		this.board.AddGameOverListener(this);
 	}
 	
 	//GETTER & SETTER
@@ -41,6 +44,7 @@ public class GameManager {
 	private void ChangeTurn() {
 		this.isWhiteTurn = !this.isWhiteTurn;
 	}
+	
 	//GAME CONTROL
 	public void HandleBoardClick(Position position, boolean isShiftDown, boolean activateSkill) {	
 		
@@ -57,8 +61,24 @@ public class GameManager {
 			case CHOOSING_TARGET:
 				HandleChoosingTargetState(position);
 				break;
+			case CHOOSING_TOKEN:
+				HandleChoosingTokenState(position);
+				break;
 			default:
 				break;
+		}
+	}
+	
+	private void HandleChoosingTokenState(Position position) {
+		List<Position> tokenPositions = this.board.GetTokenPositions();
+		if (tokenPositions == null) {
+			this.ChangeState(this.lastState);
+			return;
+		}
+		
+		if (tokenPositions.contains(position)) {
+			this.board.RebornKing(position);
+			this.ChangeState(this.lastState);
 		}
 	}
 	
@@ -97,6 +117,7 @@ public class GameManager {
 
 	    if (isValidClick) {
 	        if (actionTaken) {
+	        	
 	            this.board.GetChosenPiece().OnMoveEnd(this.board);
 	            
 	            this.board.UpdateMirrors(chosenPiece);
@@ -105,6 +126,9 @@ public class GameManager {
 	            this.board.SetChosenPiece(null);
 	            this.isSkillLocked = false; 
 	            this.ChangeState(GameState.IDLE);
+	        }
+	        if (this.board.IsKingPendingDeath()) {
+	            this.ChangeState(GameState.CHOOSING_TOKEN);
 	        }
 	    }
 	    
@@ -148,6 +172,10 @@ public class GameManager {
 		    else {
 		    	this.isSkillLocked = activateSkill;
 		    	this.ChangeState(GameState.CHOOSING_TARGET);
+		    }
+		    
+		    if (this.board.IsKingPendingDeath()) {
+		    	this.ChangeState(GameState.CHOOSING_TOKEN);
 		    }
 	    }
 	    else {
@@ -194,6 +222,7 @@ public class GameManager {
 	}
 	
 	public void ChangeState(GameState newState) {
+		this.lastState = this.currentState;
 		this.currentState = newState;
 		
 		switch (this.currentState) {
@@ -283,4 +312,9 @@ public class GameManager {
 		return cnt;
 	}
 	
+	@Override
+	public void OnGameOver(boolean winner) {
+		this.ChangeState(GameState.GAME_OVER);
+		this.boardPanel.ShowGameOverScreen(winner);
+	}
 }	

@@ -5,6 +5,7 @@ import java.util.List;
 
 import core.enums.BuffType;
 import core.enums.PieceType;
+import core.interfaces.IGameOverListener;
 import core.kings.King;
 import core.pieces.BasePiece;
 import core.pieces.EmpoweredBishop;
@@ -12,6 +13,7 @@ import core.pieces.EmpoweredKnight;
 import core.pieces.EmpoweredPawn;
 import core.pieces.EmpoweredQueen;
 import core.pieces.EmpoweredRook;
+import core.pieces.KingToken;
 import core.pieces.Mirror;
 import core.utils.Position;
 
@@ -22,8 +24,21 @@ public final class BoardManager {
 	private BasePiece lastCapturedBlackPiece;
 	private BasePiece lastCapturedWhitePiece;
 	
+	private BasePiece pendingDeadKing;
+	
+	private List<IGameOverListener> gameOverListeners = new ArrayList<>();
 	
 	//GETTER & SETTER
+	
+	public void AddGameOverListener(IGameOverListener listener) {
+		gameOverListeners.add(listener);
+	}
+	
+	public void TriggerGameOver(boolean color) {
+		for (IGameOverListener listener : gameOverListeners) {
+			listener.OnGameOver(color);
+		}
+	}
 	
 	public BasePiece GetPieceAtPosition(Position position) {
 		return board[position.x][position.y];
@@ -55,6 +70,14 @@ public final class BoardManager {
 		}
 	}
 	
+	public void ClearLastCapturedPiece(boolean color) {
+		if (color) {
+			this.lastCapturedWhitePiece = null;
+		} else {
+			this.lastCapturedBlackPiece = null;
+		}
+	}
+	
 	public void SetChosenPiece(BasePiece piece) {
 		this.chosenPiece = piece;
 	}
@@ -77,6 +100,15 @@ public final class BoardManager {
 		if (isValidSquare(position)) {
 			board[position.x][position.y] = piece; 
 			piece.SetPosition(position);
+		}
+	}
+	
+	public void RebornKing(Position position) {
+		if (pendingDeadKing != null && board[position.x][position.y] != null && board[position.x][position.y] instanceof KingToken) {
+			pendingDeadKing.SetPosition(position);
+			pendingDeadKing.Heal(1);
+			this.PlacePiece(position, pendingDeadKing);
+			pendingDeadKing = null;
 		}
 	}
 	
@@ -108,11 +140,13 @@ public final class BoardManager {
 
 	    if (target.TakeDamage(damageToApply, piece, this)) {
 	        
-	        if (target.GetColor()) {
-	            this.lastCapturedWhitePiece = target;
-	        } else {
-	            this.lastCapturedBlackPiece = target;
-	        }
+	    	if (!(target instanceof King)) {
+		        if (target.GetColor()) {
+		            this.lastCapturedWhitePiece = target;
+		        } else {
+		            this.lastCapturedBlackPiece = target;
+		        }
+	    	}
 
 	        BasePiece attacker = piece.OnCapture(pristineTarget);
 
@@ -126,11 +160,24 @@ public final class BoardManager {
 	        }
 
 	        target.OnBeingCaptured(this, piece);
+	        
+	        if (target instanceof King) {
+	        	this.pendingDeadKing = target;
+	        	List<Position> tokenPositions = this.GetTokenPositions();
+	        	if (tokenPositions.isEmpty()) {
+	        		this.pendingDeadKing = null;
+	        		this.TriggerGameOver(!target.GetColor());
+	        	}
+	        }
 
 	        return true;
 	    }
 	    
 	    return false;
+	}
+	
+	public boolean IsKingPendingDeath() {
+		return this.pendingDeadKing != null;
 	}
 	
 	public void SwapPiece(Position positionA, Position positionB) {
@@ -189,6 +236,23 @@ public final class BoardManager {
 			}
 		}
 		}
+	}
+	
+	public List<Position> GetTokenPositions() {
+		if (pendingDeadKing == null) return new ArrayList<>();
+		boolean color = pendingDeadKing.GetColor();
+		List<Position> res = new ArrayList<>();
+		
+		for (int x = 0; x < 8; x++) {
+		for (int y = 0; y < 8; y++) {
+			BasePiece piece = board[x][y];
+			if (piece != null && piece instanceof KingToken && piece.GetColor() == color) {
+				res.add(new Position(x, y));
+			}
+		}
+		}
+		
+		return res;
 	}
 	
 	public void PushPiece(boolean color) {

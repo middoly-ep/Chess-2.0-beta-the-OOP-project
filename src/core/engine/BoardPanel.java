@@ -36,6 +36,8 @@ public class BoardPanel extends JPanel {
     
     private Map<String, Image> imageCache = new HashMap<>();
     private BoardManager board; 
+    
+    private Boolean winner = null;
 
     public int GetTileSize() {
     	return this.TILE_SIZE;
@@ -127,7 +129,6 @@ public class BoardPanel extends JPanel {
         int iconSize = Math.max(1, TILE_SIZE / 5);
         int iconY = tileY + TILE_SIZE - iconSize;
         int iconX = tileX;
-        String colorPrefix = piece.GetColor() ? "W_" : "B_";
 
         if (piece.HasBuff(BuffType.DEFUSE)) {
             Image defuseImg = GetCachedImage("DEFUSE_BUFF.png");
@@ -269,11 +270,63 @@ public class BoardPanel extends JPanel {
         }
     }
     
+    public void ShowGameOverScreen(boolean isWhiteWinner) {
+        this.winner = isWhiteWinner;
+        this.repaint(); // Ép Swing gọi lại hàm paintComponent ngay lập tức
+    }
+    
+    private void DrawGameOver(Graphics2D g2d) {
+        // Phủ sương đen mờ
+        g2d.setColor(new Color(0, 0, 0, 150));
+        g2d.fillRect(0, 0, getWidth(), getHeight());
+
+        // Bật khử răng cưa cho nét chữ mềm mại
+        g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+        // Vẽ chữ "Game Over"
+        String titleText = "Game Over";
+        Color titleColor = new Color(255, 215, 0); // Vàng Gold
+        Font titleFont = new Font("Lucida Handwriting", Font.BOLD, 68);
+        g2d.setFont(titleFont);
+        
+        FontMetrics fmTitle = g2d.getFontMetrics();
+        int titleX = (getWidth() - fmTitle.stringWidth(titleText)) / 2;
+        int titleY = getHeight() / 2 - 30;
+
+        g2d.setColor(Color.BLACK);
+        g2d.drawString(titleText, titleX + 4, titleY + 4);
+        g2d.setColor(titleColor);
+        g2d.drawString(titleText, titleX, titleY);
+
+        // Vẽ thông báo "Team A / Team B"
+        String subText = this.winner ? "Team A win" : "Team B win";
+        // Team A (Trắng): Xanh lá sáng | Team B (Đen): Xanh dương sáng
+        Color subColor = this.winner ? new Color(50, 255, 50) : new Color(50, 200, 255);
+        
+        Font subFont = new Font("Arial", Font.BOLD, 40);
+        g2d.setFont(subFont);
+        
+        FontMetrics fmSub = g2d.getFontMetrics();
+        int subX = (getWidth() - fmSub.stringWidth(subText)) / 2;
+        int subY = titleY + 60;
+
+        g2d.setColor(Color.BLACK);
+        g2d.drawString(subText, subX + 3, subY + 3);
+        g2d.setColor(subColor);
+        g2d.drawString(subText, subX, subY);
+    }
+    
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
         Graphics2D g2d = (Graphics2D) g;
-
+        
+        if (this.winner != null) {
+            this.DrawGameOver(g2d);
+            return;
+        }
+        
         this.DrawBoard(g2d);
         
         this.DrawSelectedPiece(g2d);

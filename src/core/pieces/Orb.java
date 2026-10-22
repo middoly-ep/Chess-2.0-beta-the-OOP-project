@@ -1,15 +1,19 @@
 package core.pieces;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import core.engine.BoardManager;
 import core.enums.BuffType;
 import core.enums.PieceType;
+import core.interfaces.IActivatable;
 import core.interfaces.IFusable;
 import core.interfaces.IStepMovable;
 import core.utils.MoveDictionary;
 import core.utils.MoveResult;
 import core.utils.Position;
 
-public class Orb extends BasePiece implements IStepMovable, IFusable {
+public class Orb extends BasePiece implements IStepMovable, IFusable, IActivatable {
 	
 	private static final byte[] mask = {
 		0b0000, 0b0001, 0b0010, 0b0100, 0b1000
@@ -125,4 +129,31 @@ public class Orb extends BasePiece implements IStepMovable, IFusable {
 		return clone;
 	}
 
+	
+	@Override
+	public List<Position> GetValidActivationSquares(BoardManager board) {
+		List<Position> res = new ArrayList<Position>();
+		int level = Integer.bitCount(this.absorbedMask);
+		if (level == 4) {
+			res.add(this.position);
+			return res;
+		}
+		
+		return res;
+	}
+	
+
+	@Override
+	public boolean OnActivate(BoardManager board, Position position) {
+		board.TriggerGameOver(this.isWhite);
+		return true;
+	}
+	
+
+	@Override
+	public int GetActivationLeft() {
+		return -1;
+	}
+	
+	
 }
