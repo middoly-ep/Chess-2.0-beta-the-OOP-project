@@ -50,7 +50,7 @@ public class Bomb extends BasePiece implements IStepMovable, IActivatable {
             
             if (board.isValidSquare(nextPosition)) {
                 BasePiece target = board.GetPieceAtPosition(nextPosition);
-                if (target != null && !(target instanceof King) && target != this) {
+                if (target != null && !(target instanceof King) && target.GetColor() != this.GetColor()) {
                     board.AttackPiece(nextPosition, this, true);
                 }
             }
