@@ -306,8 +306,10 @@ public class GameManager implements IGameOverListener {
 			}
 			else {
 				this.board.PlacePiece(pos, Factory.MakePiece(chosenType, pos, isWhite));
+				this.board.GetPieceAtPosition(pos).OnSpawn(board);
 			}
 		}
+		PiecePoolManager.pool.RemovePieceType(PieceType.LUCKY_PIECE, isWhite);
 		
 		return cnt;
 	}
