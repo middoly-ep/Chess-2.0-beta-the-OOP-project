@@ -1,5 +1,6 @@
 package core.pieces;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import core.engine.BoardManager;
@@ -12,6 +13,14 @@ import core.utils.Position;
 
 public class Mirror extends BasePiece implements IActivatable, IMovable {
 	private BasePiece mirroredPiece;
+	
+	@Override
+	public void SetPosition(Position position) {
+		super.SetPosition(position);
+		if (mirroredPiece != null) {
+			mirroredPiece.SetPosition(position);
+		}
+	}
 	
 	public Mirror(Position position, boolean isWhite) {
 		super(1, position, isWhite, PieceType.MIRROR);
@@ -92,7 +101,13 @@ public class Mirror extends BasePiece implements IActivatable, IMovable {
 	@Override
 	public BasePiece OnCapture(BasePiece target) {
 		if	 (mirroredPiece != null) {
-	        return mirroredPiece.OnCapture(target);
+			
+	        BasePiece res = mirroredPiece.OnCapture(target);
+	        if (res == mirroredPiece) {
+	            return this;
+	        } else {
+	            return res;
+	        }
 	    }
 	    return super.OnCapture(target);
 	}
@@ -120,7 +135,7 @@ public class Mirror extends BasePiece implements IActivatable, IMovable {
 		if (mirroredPiece != null && mirroredPiece instanceof IActivatable) {
 	        return ((IActivatable)mirroredPiece).GetValidActivationSquares(board);
 	    }
-	    return null;
+	    return new ArrayList<>();
 	}
 	
 	@Override
@@ -144,10 +159,10 @@ public class Mirror extends BasePiece implements IActivatable, IMovable {
 		if (mirroredPiece != null && mirroredPiece instanceof IMovable) {
 	        return ((IMovable)mirroredPiece).GetReachableSquares(board);
 	    }
-	    return null;
+	    return new MoveResult();
 	}
 	
-	@Override
+	/*@Override
 	public boolean Move(BoardManager board, Position position) {
 		if (mirroredPiece != null && mirroredPiece instanceof IMovable) {
 	        return ((IMovable)mirroredPiece).Move(board, position);
@@ -161,5 +176,5 @@ public class Mirror extends BasePiece implements IActivatable, IMovable {
 	        return ((IMovable)mirroredPiece).Capture(board, target, isShiftDown);
 	    }
 	    return false;
-	}
+	}*/
 }
