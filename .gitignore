@@ -23,5 +23,9 @@
 hs_err_pid*
 replay_pid*
 /bin/
+
+# Bug fixing notes
 SPEC_REFACTOR_CHECKLIST.txt
 SPEC_REVIEW_PIECES.txt
+chess_2_0_audit_refactor_guide (1).txt
+PROJECT_AUDIT_AND_REFACTOR_GUIDE.txt

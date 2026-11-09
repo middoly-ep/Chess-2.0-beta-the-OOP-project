@@ -222,6 +222,8 @@ public class GameManager implements IGameOverListener {
 	}
 	
 	public void ChangeState(GameState newState) {
+		if (this.currentState == GameState.GAME_OVER) return;
+
 		this.lastState = this.currentState;
 		this.currentState = newState;
 		
