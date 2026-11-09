@@ -23,7 +23,7 @@ import core.interfaces.IActivatable;
 import core.interfaces.IMovable;
 import core.pieces.BasePiece;
 import core.utils.MoveResult;
-import core.utils.Position; // Khả năng cao Position nằm ở đây hoặc core.utils
+import core.utils.Position;
 
 public class BoardPanel extends JPanel {
     /**
@@ -242,7 +242,7 @@ public class BoardPanel extends JPanel {
             int dotSize = TILE_SIZE / 3;
             int offset = (TILE_SIZE - dotSize) / 2;
 
-            g2d.setColor(new Color(255, 0, 0, 150)); // Màu đỏ trong suốt
+            g2d.setColor(new Color(255, 0, 0, 150));
             
             for (Position pos : currentValidActivations) {
                 int drawX = pos.y * TILE_SIZE + offset;
@@ -256,8 +256,8 @@ public class BoardPanel extends JPanel {
     	Position selectedPosition = board.GetChosenPiece() == null ? null : board.GetChosenPiece().GetPosition();
     	
         if (selectedPosition != null) {
-            int drawX = selectedPosition.y * TILE_SIZE; // Cột
-            int drawY = selectedPosition.x * TILE_SIZE; // Hàng
+            int drawX = selectedPosition.y * TILE_SIZE; 
+            int drawY = selectedPosition.x * TILE_SIZE; 
 
             g2d.setColor(new Color(255, 215, 0)); 
             
@@ -272,19 +272,17 @@ public class BoardPanel extends JPanel {
     
     public void ShowGameOverScreen(boolean isWhiteWinner) {
         this.winner = isWhiteWinner;
-        this.repaint(); // Ép Swing gọi lại hàm paintComponent ngay lập tức
+        this.repaint(); 
     }
     
     private void DrawGameOver(Graphics2D g2d) {
-        // Phủ sương đen mờ
+
         g2d.setColor(new Color(0, 0, 0, 150));
         g2d.fillRect(0, 0, getWidth(), getHeight());
 
-        // Bật khử răng cưa cho nét chữ mềm mại
         g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
-        // Vẽ chữ "Game Over"
         String titleText = "Game Over";
         Color titleColor = new Color(255, 215, 0); // Vàng Gold
         Font titleFont = new Font("Lucida Handwriting", Font.BOLD, 68);
@@ -299,9 +297,8 @@ public class BoardPanel extends JPanel {
         g2d.setColor(titleColor);
         g2d.drawString(titleText, titleX, titleY);
 
-        // Vẽ thông báo "Team A / Team B"
         String subText = this.winner ? "Team A win" : "Team B win";
-        // Team A (Trắng): Xanh lá sáng | Team B (Đen): Xanh dương sáng
+
         Color subColor = this.winner ? new Color(50, 255, 50) : new Color(50, 200, 255);
         
         Font subFont = new Font("Arial", Font.BOLD, 40);
