@@ -109,7 +109,7 @@ Passive: Can be captured by an ally. When captured by ally, destroy every ally p
 Normal chess King move pattern
 Can't Capture
 Passive: explode, -1HP all non-king enemy pieces adjacent to this
-Active: -1HP, explode, deal -1HP to all non-king pieces adjacent to this
+Active: -1HP, explode, deal -1HP to all non-king enemy pieces adjacent to this
 
 - Nested Bomb:
 A bomb with 2 HP
