@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import core.enums.BuffType;
-import core.enums.PieceType;
 import core.interfaces.IGameOverListener;
+import core.interfaces.IShootable;
 import core.kings.King;
 import core.pieces.BasePiece;
 import core.pieces.EmpoweredBishop;
@@ -152,8 +152,8 @@ public final class BoardManager {
 
 	        this.RemovePiece(position);
 	        
-	        if (attacker != null && !isShooting) {
-	            if (this.GetPieceAtPosition(piece.GetPosition()) == piece) {
+	        if (attacker != null && (!(piece instanceof IShootable) || !isShooting)) {
+	            if (this.GetPieceAtPosition(piece.GetPosition()) == piece || this.GetPieceAtPosition(piece.GetPosition()) == attacker) {
 	                this.RemovePiece(piece.GetPosition());
 	                this.PlacePiece(position, attacker);
 	            }
@@ -215,19 +215,19 @@ public final class BoardManager {
 			if (board[x][y] != null && board[x][y].GetColor() == color) {
 				Position pos = new Position(x, y);
 				switch (board[x][y].GetPieceType()) {
-					case PieceType.PAWN:
+					case PAWN:
 						this.PlacePiece(pos, new EmpoweredPawn(pos, color));
 						break;
-					case PieceType.KNIGHT:
+					case KNIGHT:
 						this.PlacePiece(pos, new EmpoweredKnight(pos, color));
 						break;
-					case PieceType.BISHOP:
+					case BISHOP:
 						this.PlacePiece(pos, new EmpoweredBishop(pos, color));
 						break;
-					case PieceType.ROOK:
+					case ROOK:
 						this.PlacePiece(pos, new EmpoweredRook(pos, color));
 						break;
-					case PieceType.QUEEN:
+					case QUEEN:
 						this.PlacePiece(pos, new EmpoweredQueen(pos, color));
 						break;
 					default:
