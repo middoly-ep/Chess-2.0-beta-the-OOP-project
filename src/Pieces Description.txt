@@ -108,7 +108,7 @@ Passive: Can be captured by an ally. When captured by ally, destroy every ally p
 - Bomb:
 Normal chess King move pattern
 Can't Capture
-Passive: explode, -1HP all non-king pieces adjacent to this
+Passive: explode, -1HP all non-king enemy pieces adjacent to this
 Active: -1HP, explode, deal -1HP to all non-king pieces adjacent to this
 
 - Nested Bomb:
@@ -137,7 +137,7 @@ Passive: Become a copy (moves and state) of the last moved or activated enemy pi
 - Defuser:
 Move: Jump to any squares within 2 squares range
 Attack: Jump to any squares within 2 squares range
-Passive: Can only capture Bombs. When capture Bomb, don't trigger the exploding ability.
+Passive: Can only capture Bombs. When capture Bomb, don't trigger the exploding ability. Defuser is invincible
 
 - Cannon:
 Move: 1 square left or right
