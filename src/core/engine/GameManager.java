@@ -3,11 +3,8 @@ package core.engine;
 import java.util.List;
 
 import core.enums.GameState;
-import core.interfaces.IActivatable;
 import core.interfaces.IGameOverListener;
-import core.interfaces.IMovable;
 import core.pieces.BasePiece;
-import core.utils.MoveResult;
 import core.utils.Position;
 
 public class GameManager implements IGameOverListener {
@@ -20,6 +17,7 @@ public class GameManager implements IGameOverListener {
 	private boolean isSkillLocked;
 	private GameState lastState;
 	private final PiecePoolManager piecePool;
+	private final TurnActionExecutor turnActionExecutor;
 	
 	public GameManager() {
 		this(new PiecePoolManager());
@@ -28,6 +26,7 @@ public class GameManager implements IGameOverListener {
 	public GameManager(PiecePoolManager piecePool) {
 		this.piecePool = piecePool;
 		this.board = new BoardManager();
+		this.turnActionExecutor = new TurnActionExecutor(this.board);
 		this.boardPanel = new BoardPanel(this.board);
 		this.isWhiteTurn = false;
 		this.ChangeState(GameState.INITIALIZING);
@@ -94,94 +93,52 @@ public class GameManager implements IGameOverListener {
 	        return;
 	    }
 
-	    boolean isValidClick = false;
-	    boolean actionTaken = false;
+		TurnActionExecutor.ActionResult result =
+				turnActionExecutor.ExecuteTargetAction(chosenPiece, position, this.isSkillLocked);
 
-	    if (this.isSkillLocked && chosenPiece instanceof IActivatable) {
-	        IActivatable activatablePiece = (IActivatable) chosenPiece;
-	        if (activatablePiece.GetValidActivationSquares(this.board).contains(position)) {
-	            actionTaken = activatablePiece.OnActivate(this.board, position);
-	            isValidClick = true;
-	        }
-	    } 
-	    else if (!this.isSkillLocked && chosenPiece instanceof IMovable) {
-	        IMovable movablePiece = (IMovable) chosenPiece;
-	        MoveResult moves = movablePiece.GetReachableSquares(this.board);
-
-	        if (moves.reachableSquares.contains(position)) {
-	            actionTaken = movablePiece.Move(this.board, position);
-	            isValidClick = true;
-	        } 
-	        else if (moves.capturableSquares.contains(position)) {
-	            actionTaken = movablePiece.Capture(this.board, position, false);
-	            isValidClick = true;
-	        }
-	    }
-
-	    if (isValidClick) {
-	        if (actionTaken) {
-	        	
-	            this.board.GetChosenPiece().OnMoveEnd(this.board);
-	            
-	            this.UpdateMirrors(chosenPiece);
-	            
-	            this.ChangeTurn();
-	            this.board.SetChosenPiece(null);
-	            this.isSkillLocked = false; 
-	            this.ChangeState(GameState.IDLE);
-	        }
-	        if (this.board.IsKingPendingDeath()) {
-	            this.ChangeState(GameState.CHOOSING_TOKEN);
-	        }
-	    }
+		if (result != TurnActionExecutor.ActionResult.INVALID_TARGET) {
+			if (result == TurnActionExecutor.ActionResult.ACTION_COMPLETED) {
+				this.CompleteAction(chosenPiece, true);
+			}
+			if (this.board.IsKingPendingDeath()) {
+				this.ChangeState(GameState.CHOOSING_TOKEN);
+			}
+		}
 	    
 	}
 	
 	private void HandleSelectedPieceState(Position position, boolean isShiftDown, boolean activateSkill) {
 	    BasePiece chosenPiece = this.board.GetChosenPiece();
-	    boolean isValidClick = false;
-	    boolean actionTaken = false;
+		TurnActionExecutor.ActionResult result =
+				turnActionExecutor.ExecuteSelectedAction(chosenPiece, position,
+						activateSkill, isShiftDown);
 
-	    if (activateSkill && chosenPiece instanceof IActivatable) {
-            IActivatable activatablePiece = (IActivatable) chosenPiece;
-            if (activatablePiece.GetValidActivationSquares(this.board).contains(position)) {
-                actionTaken = activatablePiece.OnActivate(this.board, position);
-                isValidClick = true;
-            }
-	    } 
-	    else if (chosenPiece instanceof IMovable) {
-	        IMovable movablePiece = (IMovable) chosenPiece;
-	        MoveResult moves = movablePiece.GetReachableSquares(this.board);
-
-	        if (moves.reachableSquares.contains(position)) {
-	            actionTaken = movablePiece.Move(this.board, position);
-	            isValidClick = true;
-	        } 
-	        else if (moves.capturableSquares.contains(position)) {
-	        	actionTaken = movablePiece.Capture(this.board, position, isShiftDown);
-	        	isValidClick = true;
-	        }
-	    }
-	    
-	    if (isValidClick) {
-		    if (actionTaken) {
-		    	this.board.GetChosenPiece().OnMoveEnd(board);
-			this.UpdateMirrors(chosenPiece);
-		        this.ChangeTurn();
-		        this.board.SetChosenPiece(null);
-			    this.ChangeState(GameState.IDLE);
-		    } else {
-		    	this.isSkillLocked = activateSkill;
-		    	this.ChangeState(GameState.CHOOSING_TARGET);
-		    }
-		    
-		    if (this.board.IsKingPendingDeath()) {
-		    	this.ChangeState(GameState.CHOOSING_TOKEN);
-		    }
-	    } else {
+		if (result == TurnActionExecutor.ActionResult.INVALID_TARGET) {
 	    	this.board.SetChosenPiece(null);
 	    	this.ChangeState(GameState.IDLE);
+		} else {
+			if (result == TurnActionExecutor.ActionResult.ACTION_COMPLETED) {
+				this.CompleteAction(chosenPiece, false);
+			} else {
+				this.isSkillLocked = activateSkill;
+				this.ChangeState(GameState.CHOOSING_TARGET);
+			}
+
+			if (this.board.IsKingPendingDeath()) {
+				this.ChangeState(GameState.CHOOSING_TOKEN);
+			}
 	    }
+	}
+
+	private void CompleteAction(BasePiece chosenPiece, boolean clearSkillLock) {
+		chosenPiece.OnMoveEnd(this.board);
+		this.UpdateMirrors(chosenPiece);
+		this.ChangeTurn();
+		this.board.SetChosenPiece(null);
+		if (clearSkillLock) {
+			this.isSkillLocked = false;
+		}
+		this.ChangeState(GameState.IDLE);
 	}
 
 	private void UpdateMirrors(BasePiece actionPiece) {
