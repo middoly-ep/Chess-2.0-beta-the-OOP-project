@@ -56,7 +56,7 @@ public final class GameInitialSetup {
 		}
 
 		PieceType kingType = piecePool.RollKing(classicCount >= 3, isWhite);
-		BasePiece king = Factory.MakePiece(kingType, kingPosition, isWhite);
+		BasePiece king = Factory.MakePiece(kingType, kingPosition, isWhite, piecePool);
 		board.PlacePiece(kingPosition, king);
 		king.OnSpawn(board);
 	}
@@ -73,7 +73,7 @@ public final class GameInitialSetup {
 			if (chosenType == PieceType.LUCKY_PIECE && luckyPositions != null) {
 				luckyPositions.add(position);
 			} else {
-				board.PlacePiece(position, Factory.MakePiece(chosenType, position, isWhite));
+				board.PlacePiece(position, Factory.MakePiece(chosenType, position, isWhite, piecePool));
 				board.GetPieceAtPosition(position).OnSpawn(board);
 			}
 		}

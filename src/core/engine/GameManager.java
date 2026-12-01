@@ -19,8 +19,14 @@ public class GameManager implements IGameOverListener {
 	private BoardPanel boardPanel;
 	private boolean isSkillLocked;
 	private GameState lastState;
+	private final PiecePoolManager piecePool;
 	
 	public GameManager() {
+		this(new PiecePoolManager());
+	}
+
+	public GameManager(PiecePoolManager piecePool) {
+		this.piecePool = piecePool;
 		this.board = new BoardManager();
 		this.boardPanel = new BoardPanel(this.board);
 		this.isWhiteTurn = false;
@@ -248,7 +254,7 @@ public class GameManager implements IGameOverListener {
 	}
 	
 	public void SetUpGame() {
-		new GameInitialSetup(this.board, PiecePoolManager.pool).SetUpGame();
+		new GameInitialSetup(this.board, this.piecePool).SetUpGame();
 	}
 	
 	@Override

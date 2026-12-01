@@ -10,8 +10,8 @@ import core.engine.PiecePoolManager;
 public class Main {
     
     public static void main(String[] args) {
-        new PiecePoolManager();
-        GameManager gameManager = new GameManager();
+        PiecePoolManager piecePoolManager = new PiecePoolManager();
+        GameManager gameManager = new GameManager(piecePoolManager);
         
         
         BoardPanel boardPanel = gameManager.GetBoardPanel();

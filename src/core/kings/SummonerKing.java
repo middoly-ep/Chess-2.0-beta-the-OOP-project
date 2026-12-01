@@ -1,6 +1,7 @@
 package core.kings;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 
 import core.engine.BoardManager;
@@ -14,9 +15,16 @@ import core.utils.Position;
 
 public class SummonerKing extends King implements IActivatable {
 	
+	private final PiecePoolManager piecePool;
 	private int activationLeft;
+
 	public SummonerKing(Position position, boolean isWhite) {
+		this(position, isWhite, new PiecePoolManager());
+	}
+
+	public SummonerKing(Position position, boolean isWhite, PiecePoolManager piecePool) {
 		super(1, position, isWhite, PieceType.SUMMONER_KING);
+		this.piecePool = piecePool;
 		activationLeft = 5;
 	}
 
@@ -31,8 +39,8 @@ public class SummonerKing extends King implements IActivatable {
 	public boolean OnActivate(BoardManager board, Position position) {
 		if (activationLeft <= 0) return true;
 		
-		PieceType chosenType = PiecePoolManager.pool.RollPiece(this.isWhite);
-		BasePiece chosenPiece = Factory.MakePiece(chosenType, position, this.isWhite);
+		PieceType chosenType = piecePool.RollPiece(this.isWhite);
+		BasePiece chosenPiece = Factory.MakePiece(chosenType, position, this.isWhite, piecePool);
 		board.PlacePiece(position, chosenPiece);
 		
 		if (chosenPiece instanceof Pawn) {
@@ -50,8 +58,15 @@ public class SummonerKing extends King implements IActivatable {
 	
 	@Override
 	public BasePiece Clone() {
-		BasePiece clone = super.Clone();
-		((SummonerKing)clone).activationLeft = this.activationLeft;
+		SummonerKing clone = new SummonerKing(
+				new Position(this.position.x, this.position.y), this.isWhite, this.piecePool);
+		clone.hp = this.hp;
+		if (this.activeBuffs != null) {
+			clone.activeBuffs = EnumSet.copyOf(this.activeBuffs);
+		} else {
+			clone.activeBuffs = null;
+		}
+		clone.activationLeft = this.activationLeft;
 		return clone;
 	}
 
