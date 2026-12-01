@@ -120,7 +120,7 @@ public class GameManager implements IGameOverListener {
 	        	
 	            this.board.GetChosenPiece().OnMoveEnd(this.board);
 	            
-	            this.board.UpdateMirrors(chosenPiece);
+	            this.UpdateMirrors(chosenPiece);
 	            
 	            this.ChangeTurn();
 	            this.board.SetChosenPiece(null);
@@ -162,14 +162,12 @@ public class GameManager implements IGameOverListener {
 	    
 	    if (isValidClick) {
 		    if (actionTaken) {
-		    	this.board.UpdateMirrors(chosenPiece);
-		    	
 		    	this.board.GetChosenPiece().OnMoveEnd(board);
+			this.UpdateMirrors(chosenPiece);
 		        this.ChangeTurn();
 		        this.board.SetChosenPiece(null);
 			    this.ChangeState(GameState.IDLE);
-		    }
-		    else {
+		    } else {
 		    	this.isSkillLocked = activateSkill;
 		    	this.ChangeState(GameState.CHOOSING_TARGET);
 		    }
@@ -177,12 +175,15 @@ public class GameManager implements IGameOverListener {
 		    if (this.board.IsKingPendingDeath()) {
 		    	this.ChangeState(GameState.CHOOSING_TOKEN);
 		    }
-	    }
-	    else {
+	    } else {
 	    	this.board.SetChosenPiece(null);
 	    	this.ChangeState(GameState.IDLE);
 	    }
-	    
+	}
+
+	private void UpdateMirrors(BasePiece actionPiece) {
+		BasePiece currentPiece = board.GetPieceAtPosition(actionPiece.GetPosition());
+		board.UpdateMirrors(currentPiece != null ? currentPiece : actionPiece);
 	}
 	
 	private void HandleIdleState(Position position) {

@@ -92,8 +92,10 @@ public class Orb extends BasePiece implements IStepMovable, IFusable, IActivatab
 	@Override
 	public boolean Capture(BoardManager board, Position target, boolean isShiftDown) {
 		BasePiece targetPiece = board.GetPieceAtPosition(target);
-		if (targetPiece instanceof Orb && targetPiece.CanBeCapturedBy(this)) {
-			((Orb) targetPiece).TryFusion(this);
+		boolean isOrbFusionTarget = targetPiece instanceof Orb
+				|| (targetPiece instanceof Mirror && ((Mirror) targetPiece).GetMirroredPiece() instanceof Orb);
+		if (isOrbFusionTarget && targetPiece.CanBeCapturedBy(this)) {
+			this.OnCapture(targetPiece);
 			board.RemovePiece(this.position);
 			board.RemovePiece(target);
 			board.PlacePiece(target, this);
@@ -113,8 +115,12 @@ public class Orb extends BasePiece implements IStepMovable, IFusable, IActivatab
 	@Override
 	public BasePiece OnCapture(BasePiece target) {
 		if (target instanceof Orb) {
-			Orb targetOrb = (Orb) target;
-			targetOrb.TryFusion(this);
+			((Orb) target).TryFusion(this);
+		} else if (target instanceof Mirror) {
+			BasePiece mirroredPiece = ((Mirror) target).GetMirroredPiece();
+			if (mirroredPiece instanceof Orb) {
+				((Orb) mirroredPiece).TryFusion(this);
+			}
 		}
 		return this;
 	}

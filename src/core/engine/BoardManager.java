@@ -128,6 +128,14 @@ public final class BoardManager {
 	}
 	
 	public boolean AttackPiece(Position position, BasePiece piece, boolean isShooting) {
+		boolean attackerCanShoot = piece instanceof IShootable;
+		if (piece != null && isValidSquare(piece.GetPosition())) {
+			BasePiece boardPiece = GetPieceAtPosition(piece.GetPosition());
+			if (boardPiece instanceof Mirror && ((Mirror) boardPiece).IsMirroredPiece(piece)) {
+				piece = boardPiece;
+			}
+		}
+
 	    BasePiece target = board[position.x][position.y];
 	    if (target == null) return false;
 
@@ -152,9 +160,13 @@ public final class BoardManager {
 
 	        this.RemovePiece(position);
 	        
-	        if (attacker != null && (!(piece instanceof IShootable) || !isShooting)) {
+	        if (attacker != null && (!attackerCanShoot || !isShooting)) {
 	            if (this.GetPieceAtPosition(piece.GetPosition()) == piece || this.GetPieceAtPosition(piece.GetPosition()) == attacker) {
-	                this.RemovePiece(piece.GetPosition());
+					Position from = piece.GetPosition();
+	                this.RemovePiece(from);
+					if (attacker != piece) {
+						piece.SetPosition(position);
+					}
 	                this.PlacePiece(position, attacker);
 	            }
 	        }
@@ -289,16 +301,22 @@ public final class BoardManager {
         if (lastActionPiece == null) return;
         
         boolean mirrorColor = !lastActionPiece.GetColor();
+		BasePiece copySource;
+		if (lastActionPiece instanceof Mirror){
+			copySource = ((Mirror) lastActionPiece).CloneMirroredPiece();
+		}
+		else copySource = lastActionPiece;
+		if (copySource == null) return;
 
         for (int i = 0; i < 8; i++) {
             for (int j = 0; j < 8; j++) {
                 BasePiece piece = board[i][j];
                 
                 if (piece != null && piece.GetColor() == mirrorColor && piece instanceof Mirror) {
-                	BasePiece mirroredPiece = lastActionPiece.Clone();
-                	mirroredPiece.SetColor(mirrorColor);
-                	mirroredPiece.SetPosition(new Position(i, j));
-                	mirroredPiece.AddBuff(BuffType.MIRRORED);
+					BasePiece mirroredPiece = copySource.Clone();
+					mirroredPiece.RemoveBuff(BuffType.MIRRORED);
+					mirroredPiece.SetColor(mirrorColor);
+					mirroredPiece.SetPosition(new Position(i, j));
                     ((Mirror) piece).SetMirroredPiece(mirroredPiece);
                 }
             }
