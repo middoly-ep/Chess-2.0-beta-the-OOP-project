@@ -10,8 +10,6 @@ import core.enums.PieceType;
 
 public class PiecePoolManager {
 	
-	public static PiecePoolManager pool;
-	
 	private List<PieceType> kingList = new ArrayList<>();
 	private Map<PieceType, Integer> whitePool = new EnumMap<>(PieceType.class);
 	private Map<PieceType, Integer> blackPool = new EnumMap<>(PieceType.class);
@@ -37,7 +35,6 @@ public class PiecePoolManager {
 		
 		this.blackPiecesLeft = totalWeight;
 		this.whitePiecesLeft = totalWeight;
-		pool = this;
 	}
 	
 	public void RemovePieceType(PieceType pieceType, boolean isWhite) {
@@ -63,7 +60,7 @@ public class PiecePoolManager {
 			int w = entry.getValue();
 			randomValue -= w;
 			
-			if (randomValue <= 0) {
+			if (randomValue < 0) {
 				PieceType type = entry.getKey();
 				pool.put(type, w - 1);
 				if (isWhite) whitePiecesLeft--; else blackPiecesLeft--;

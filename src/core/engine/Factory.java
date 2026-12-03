@@ -51,6 +51,10 @@ public class Factory {
 	}
 	
 	public static BasePiece MakePiece(PieceType pieceType, Position position, boolean isWhite) {
+		return MakePiece(pieceType, position, isWhite, null);
+	}
+
+	public static BasePiece MakePiece(PieceType pieceType, Position position, boolean isWhite, PiecePoolManager piecePool) {
         if (pieceType == null) return null;
 
         switch (pieceType) {
@@ -92,7 +96,11 @@ public class Factory {
             case WALL_KING: return new WallKing(position, isWhite);
             case METEOR_KING: return new MeteorKing(position, isWhite);
             case MEDIUM_KING: return new MediumKing(position, isWhite);
-            case SUMMONER_KING: return new SummonerKing(position, isWhite);
+            case SUMMONER_KING:
+                if (piecePool == null) {
+                    return new SummonerKing(position, isWhite);
+                }
+                return new SummonerKing(position, isWhite, piecePool);
             case SHOCKWAVE_KING: return new ShockwaveKing(position, isWhite);
             case EMPOWERER_KING: return new EmpowererKing(position, isWhite);
             case ARCHER_KING: return new ArcherKing(position, isWhite);

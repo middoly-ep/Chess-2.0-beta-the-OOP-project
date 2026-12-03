@@ -94,7 +94,8 @@ public class Orb extends BasePiece implements IStepMovable, IFusable, IActivatab
 		BasePiece targetPiece = board.GetPieceAtPosition(target);
 		boolean isOrbFusionTarget = targetPiece instanceof Orb
 				|| (targetPiece instanceof Mirror && ((Mirror) targetPiece).GetMirroredPiece() instanceof Orb);
-		if (isOrbFusionTarget && targetPiece.CanBeCapturedBy(this)) {
+		boolean isAllyTarget = targetPiece != null && targetPiece.GetColor() == this.isWhite;
+		if (isOrbFusionTarget && isAllyTarget && targetPiece.CanBeCapturedBy(this)) {
 			this.OnCapture(targetPiece);
 			board.RemovePiece(this.position);
 			board.RemovePiece(target);
@@ -107,13 +108,15 @@ public class Orb extends BasePiece implements IStepMovable, IFusable, IActivatab
 
 	@Override
 	public void OnFusion(BasePiece consumer, BoardManager board) {
-		if (!(consumer instanceof Orb)) return;
+		if (!(consumer instanceof Orb) || consumer.GetColor() != this.isWhite) return;
 		Orb consumerOrb = (Orb) consumer;
 		this.TryFusion(consumerOrb);
 	}
 	
 	@Override
 	public BasePiece OnCapture(BasePiece target) {
+		if (target.GetColor() != this.isWhite) return this;
+
 		if (target instanceof Orb) {
 			((Orb) target).TryFusion(this);
 		} else if (target instanceof Mirror) {

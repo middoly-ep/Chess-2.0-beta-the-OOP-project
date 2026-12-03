@@ -1,16 +1,10 @@
 package core.engine;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import core.enums.GameState;
-import core.enums.PieceType;
-import core.interfaces.IActivatable;
 import core.interfaces.IGameOverListener;
-import core.interfaces.IMovable;
 import core.pieces.BasePiece;
-import core.utils.MoveResult;
 import core.utils.Position;
 
 public class GameManager implements IGameOverListener {
@@ -22,9 +16,17 @@ public class GameManager implements IGameOverListener {
 	private BoardPanel boardPanel;
 	private boolean isSkillLocked;
 	private GameState lastState;
+	private final PiecePoolManager piecePool;
+	private final TurnActionExecutor turnActionExecutor;
 	
 	public GameManager() {
+		this(new PiecePoolManager());
+	}
+
+	public GameManager(PiecePoolManager piecePool) {
+		this.piecePool = piecePool;
 		this.board = new BoardManager();
+		this.turnActionExecutor = new TurnActionExecutor(this.board);
 		this.boardPanel = new BoardPanel(this.board);
 		this.isWhiteTurn = false;
 		this.ChangeState(GameState.INITIALIZING);
@@ -91,94 +93,52 @@ public class GameManager implements IGameOverListener {
 	        return;
 	    }
 
-	    boolean isValidClick = false;
-	    boolean actionTaken = false;
+		TurnActionExecutor.ActionResult result =
+				turnActionExecutor.ExecuteTargetAction(chosenPiece, position, this.isSkillLocked);
 
-	    if (this.isSkillLocked && chosenPiece instanceof IActivatable) {
-	        IActivatable activatablePiece = (IActivatable) chosenPiece;
-	        if (activatablePiece.GetValidActivationSquares(this.board).contains(position)) {
-	            actionTaken = activatablePiece.OnActivate(this.board, position);
-	            isValidClick = true;
-	        }
-	    } 
-	    else if (!this.isSkillLocked && chosenPiece instanceof IMovable) {
-	        IMovable movablePiece = (IMovable) chosenPiece;
-	        MoveResult moves = movablePiece.GetReachableSquares(this.board);
-
-	        if (moves.reachableSquares.contains(position)) {
-	            actionTaken = movablePiece.Move(this.board, position);
-	            isValidClick = true;
-	        } 
-	        else if (moves.capturableSquares.contains(position)) {
-	            actionTaken = movablePiece.Capture(this.board, position, false);
-	            isValidClick = true;
-	        }
-	    }
-
-	    if (isValidClick) {
-	        if (actionTaken) {
-	        	
-	            this.board.GetChosenPiece().OnMoveEnd(this.board);
-	            
-	            this.UpdateMirrors(chosenPiece);
-	            
-	            this.ChangeTurn();
-	            this.board.SetChosenPiece(null);
-	            this.isSkillLocked = false; 
-	            this.ChangeState(GameState.IDLE);
-	        }
-	        if (this.board.IsKingPendingDeath()) {
-	            this.ChangeState(GameState.CHOOSING_TOKEN);
-	        }
-	    }
+		if (result != TurnActionExecutor.ActionResult.INVALID_TARGET) {
+			if (result == TurnActionExecutor.ActionResult.ACTION_COMPLETED) {
+				this.CompleteAction(chosenPiece, true);
+			}
+			if (this.board.IsKingPendingDeath()) {
+				this.ChangeState(GameState.CHOOSING_TOKEN);
+			}
+		}
 	    
 	}
 	
 	private void HandleSelectedPieceState(Position position, boolean isShiftDown, boolean activateSkill) {
 	    BasePiece chosenPiece = this.board.GetChosenPiece();
-	    boolean isValidClick = false;
-	    boolean actionTaken = false;
+		TurnActionExecutor.ActionResult result =
+				turnActionExecutor.ExecuteSelectedAction(chosenPiece, position,
+						activateSkill, isShiftDown);
 
-	    if (activateSkill && chosenPiece instanceof IActivatable) {
-            IActivatable activatablePiece = (IActivatable) chosenPiece;
-            if (activatablePiece.GetValidActivationSquares(this.board).contains(position)) {
-                actionTaken = activatablePiece.OnActivate(this.board, position);
-                isValidClick = true;
-            }
-	    } 
-	    else if (chosenPiece instanceof IMovable) {
-	        IMovable movablePiece = (IMovable) chosenPiece;
-	        MoveResult moves = movablePiece.GetReachableSquares(this.board);
-
-	        if (moves.reachableSquares.contains(position)) {
-	            actionTaken = movablePiece.Move(this.board, position);
-	            isValidClick = true;
-	        } 
-	        else if (moves.capturableSquares.contains(position)) {
-	        	actionTaken = movablePiece.Capture(this.board, position, isShiftDown);
-	        	isValidClick = true;
-	        }
-	    }
-	    
-	    if (isValidClick) {
-		    if (actionTaken) {
-		    	this.board.GetChosenPiece().OnMoveEnd(board);
-			this.UpdateMirrors(chosenPiece);
-		        this.ChangeTurn();
-		        this.board.SetChosenPiece(null);
-			    this.ChangeState(GameState.IDLE);
-		    } else {
-		    	this.isSkillLocked = activateSkill;
-		    	this.ChangeState(GameState.CHOOSING_TARGET);
-		    }
-		    
-		    if (this.board.IsKingPendingDeath()) {
-		    	this.ChangeState(GameState.CHOOSING_TOKEN);
-		    }
-	    } else {
+		if (result == TurnActionExecutor.ActionResult.INVALID_TARGET) {
 	    	this.board.SetChosenPiece(null);
 	    	this.ChangeState(GameState.IDLE);
+		} else {
+			if (result == TurnActionExecutor.ActionResult.ACTION_COMPLETED) {
+				this.CompleteAction(chosenPiece, false);
+			} else {
+				this.isSkillLocked = activateSkill;
+				this.ChangeState(GameState.CHOOSING_TARGET);
+			}
+
+			if (this.board.IsKingPendingDeath()) {
+				this.ChangeState(GameState.CHOOSING_TOKEN);
+			}
 	    }
+	}
+
+	private void CompleteAction(BasePiece chosenPiece, boolean clearSkillLock) {
+		chosenPiece.OnMoveEnd(this.board);
+		this.UpdateMirrors(chosenPiece);
+		this.ChangeTurn();
+		this.board.SetChosenPiece(null);
+		if (clearSkillLock) {
+			this.isSkillLocked = false;
+		}
+		this.ChangeState(GameState.IDLE);
 	}
 
 	private void UpdateMirrors(BasePiece actionPiece) {
@@ -251,70 +211,7 @@ public class GameManager implements IGameOverListener {
 	}
 	
 	public void SetUpGame() {
-		// Square Lists
-		List<Position> blackPiecesSquares = new ArrayList<>(Arrays.asList(
-			new Position(0, 0),	 new Position(0, 1),	new Position(0, 2),	 new Position(0, 3),	
-			new Position(0, 5),	 new Position(0, 6),	new Position(0, 7),	 new Position(1, 3),
-			new Position(1, 0),	 new Position(1, 1),	new Position(1, 2),	 new Position(1, 4),	
-			new Position(1, 5),	 new Position(1, 6),	new Position(1, 7)
-		));
-		
-		List<Position> whitePiecesSquares = new ArrayList<>(Arrays.asList(
-				new Position(7, 0),	 new Position(7, 1),	new Position(7, 2),	 new Position(7, 3),	
-				new Position(7, 5),	 new Position(7, 6),	new Position(7, 7),	 new Position(6, 3),
-				new Position(6, 0),	 new Position(6, 1),	new Position(6, 2),	 new Position(6, 4),	
-				new Position(6, 5),	 new Position(6, 6),	new Position(6, 7)
-		));
-		
-		List<Position> blackLuckySquares = new ArrayList<>(Arrays.asList(
-				new Position(2, 2),	 new Position(2, 3),	new Position(2, 4),	 new Position(2, 5)	
-		));
-		
-		List<Position> whiteLuckySquares = new ArrayList<>(Arrays.asList(
-				new Position(5, 2),	 new Position(5, 3),	new Position(5, 4),	 new Position(5, 5)	
-		));
-		
-		Position blackKingPosition = new Position(0, 4);
-		Position whiteKingPosition = new Position(7, 4);
-		
-		SetUpPlayer(whitePiecesSquares, whiteLuckySquares, whiteKingPosition, true);
-		SetUpPlayer(blackPiecesSquares, blackLuckySquares, blackKingPosition, false);
-		
-	}
-	
-	private void SetUpPlayer(List<Position> positions, List<Position> luckyPositions, Position kingPosition, boolean isWhite) {
-		
-		int classicCount = 0;
-		
-		classicCount += SetUpInitialPieces(positions, luckyPositions, isWhite);
-		
-		if (luckyPositions.size() > 4) classicCount += SetUpInitialPieces(luckyPositions, null, isWhite);
-		
-		PieceType kingType = PiecePoolManager.pool.RollKing(classicCount >= 3, isWhite);
-		
-		BasePiece king = Factory.MakePiece(kingType, kingPosition, isWhite);
-		board.PlacePiece(kingPosition, king);
-		king.OnSpawn(board);
-		
-	}
-	
-	private int SetUpInitialPieces(List<Position> positions, List<Position> luckyPositions, boolean isWhite) {
-		int cnt = 0;
-		for (Position pos : positions) {
-			
-			PieceType chosenType = PiecePoolManager.pool.RollPiece(isWhite);
-			if (chosenType.isClassicPiece()) cnt++;
-			if (chosenType == PieceType.LUCKY_PIECE && luckyPositions != null) {
-				luckyPositions.add(pos);
-			}
-			else {
-				this.board.PlacePiece(pos, Factory.MakePiece(chosenType, pos, isWhite));
-				this.board.GetPieceAtPosition(pos).OnSpawn(board);
-			}
-		}
-		PiecePoolManager.pool.RemovePieceType(PieceType.LUCKY_PIECE, isWhite);
-		
-		return cnt;
+		new GameInitialSetup(this.board, this.piecePool).SetUpGame();
 	}
 	
 	@Override
