@@ -1,7 +1,6 @@
 package core.engine;
 
 import core.enums.BuffType;
-import core.enums.PieceType;
 import core.pieces.BasePiece;
 import core.pieces.EmpoweredBishop;
 import core.pieces.EmpoweredKnight;

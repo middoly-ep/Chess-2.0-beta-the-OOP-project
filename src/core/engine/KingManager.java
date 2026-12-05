@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import core.interfaces.IGameOverListener;
-import core.kings.King;
 import core.pieces.BasePiece;
 import core.pieces.KingToken;
 import core.utils.Position;
