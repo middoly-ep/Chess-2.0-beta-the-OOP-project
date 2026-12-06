@@ -1,18 +1,26 @@
 package core.ui;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.EventQueue;
+import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.GridBagLayout;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 
+import javax.swing.BorderFactory;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
-import core.engine.BoardPanel;
 import core.engine.GameManager;
 import core.engine.InputHandler;
 import core.engine.PiecePoolManager;
+import core.interfaces.IGameOverListener;
 
 public final class StartScreenPreview {
     private StartScreenPreview() {
@@ -28,54 +36,149 @@ public final class StartScreenPreview {
                     System.err.println("Không thể áp dụng giao diện hệ thống: " + exception.getMessage());
                 }
 
-                final JFrame menuFrame = new JFrame("Chess 2.0 - Start Screen Demo");
-                menuFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-                menuFrame.setContentPane(new StartScreenPanel(
-                        new Runnable() {
-                            @Override
-                            public void run() {
-                                showGameWindow();
-                            }
-                        },
-                        new Runnable() {
-                            @Override
-                            public void run() {
-                                showRulebookWindow();
-                            }
-                        }));
-                menuFrame.setMinimumSize(new Dimension(980, 660));
-                menuFrame.setSize(1240, 780);
-                menuFrame.setLocationRelativeTo(null);
-                menuFrame.setVisible(true);
+                new PreviewController().showStartScreen();
             }
         });
     }
 
-    private static void showGameWindow() {
-        PiecePoolManager piecePoolManager = new PiecePoolManager();
-        GameManager gameManager = new GameManager(piecePoolManager);
-        BoardPanel boardPanel = gameManager.GetBoardPanel();
-        boardPanel.addMouseListener(new InputHandler(gameManager));
+    private static final class PreviewController {
+        private JFrame menuFrame;
+        private JFrame gameFrame;
+        private JFrame rulebookFrame;
 
-        JFrame gameFrame = new JFrame("Chess 2.0 - Game");
-        gameFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        gameFrame.setResizable(false);
+        private void showStartScreen() {
+            menuFrame = new JFrame("Chess 2.0");
+            menuFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            menuFrame.setContentPane(new StartScreenPanel(
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            openGame();
+                        }
+                    },
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            openRulebook();
+                        }
+                    }));
+            menuFrame.setMinimumSize(new Dimension(980, 660));
+            menuFrame.setSize(1240, 780);
+            menuFrame.setLocationRelativeTo(null);
+            menuFrame.setVisible(true);
+        }
 
-        JPanel boardHost = new JPanel(new GridBagLayout());
-        boardHost.add(boardPanel);
-        gameFrame.add(boardHost, BorderLayout.CENTER);
-        gameFrame.pack();
-        gameFrame.setLocationRelativeTo(null);
-        gameFrame.setVisible(true);
-    }
+        private void openGame() {
+            if (gameFrame != null && gameFrame.isDisplayable()) {
+                gameFrame.toFront();
+                return;
+            }
+            if (rulebookFrame != null && rulebookFrame.isDisplayable()) {
+                rulebookFrame.toFront();
+                return;
+            }
 
-    private static void showRulebookWindow() {
-        JFrame rulebookFrame = new JFrame("Chess 2.0 - Rulebook");
-        rulebookFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        rulebookFrame.setContentPane(new RulebookPanel());
-        rulebookFrame.setMinimumSize(new Dimension(1040, 680));
-        rulebookFrame.setSize(1240, 820);
-        rulebookFrame.setLocationRelativeTo(null);
-        rulebookFrame.setVisible(true);
+            menuFrame.setVisible(false);
+
+            PiecePoolManager piecePoolManager = new PiecePoolManager();
+            final GameManager gameManager = new GameManager(piecePoolManager);
+            BoardPanel boardPanel = gameManager.GetBoardPanel();
+            boardPanel.addMouseListener(new InputHandler(gameManager));
+
+            final JFrame frame = new JFrame("Chess 2.0 - Game");
+            frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+            frame.setResizable(false);
+            frame.setContentPane(createGameScreen(boardPanel));
+            addMenuRestoreListener(frame);
+            gameFrame = frame;
+
+            gameManager.GetBoard().AddGameOverListener(new IGameOverListener() {
+                @Override
+                public void OnGameOver(boolean winner) {
+                    SwingUtilities.invokeLater(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (gameFrame == frame && frame.isDisplayable()) {
+                                frame.dispose();
+                            }
+                        }
+                    });
+                }
+            });
+
+            frame.pack();
+            frame.setLocationRelativeTo(null);
+            frame.setVisible(true);
+        }
+
+        private JPanel createGameScreen(BoardPanel boardPanel) {
+            JPanel gameScreen = new JPanel(new BorderLayout());
+            gameScreen.setBackground(new Color(38, 42, 49));
+
+            JPanel toolbar = new JPanel(new BorderLayout());
+            toolbar.setPreferredSize(new Dimension(800, 48));
+            toolbar.setBorder(BorderFactory.createEmptyBorder(5, 14, 5, 12));
+            toolbar.setBackground(new Color(38, 42, 49));
+
+            JLabel title = new JLabel("CHESS 2.0  /  VÁN ĐẤU");
+            title.setFont(new Font("Segoe UI", Font.BOLD, 12));
+            title.setForeground(new Color(235, 226, 205));
+            toolbar.add(title, BorderLayout.CENTER);
+
+            JPanel closeButtonHolder = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+            closeButtonHolder.setOpaque(false);
+            closeButtonHolder.add(new CloseButton());
+            toolbar.add(closeButtonHolder, BorderLayout.EAST);
+
+            JPanel boardHost = new JPanel(new GridBagLayout());
+            boardHost.setBackground(new Color(38, 42, 49));
+            boardHost.add(boardPanel);
+
+            gameScreen.add(toolbar, BorderLayout.NORTH);
+            gameScreen.add(boardHost, BorderLayout.CENTER);
+            return gameScreen;
+        }
+
+        private void openRulebook() {
+            if (rulebookFrame != null && rulebookFrame.isDisplayable()) {
+                rulebookFrame.toFront();
+                return;
+            }
+            if (gameFrame != null && gameFrame.isDisplayable()) {
+                gameFrame.toFront();
+                return;
+            }
+
+            menuFrame.setVisible(false);
+
+            final JFrame frame = new JFrame("Chess 2.0 - Rulebook");
+            frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+            frame.setContentPane(new RulebookPanel());
+            frame.setMinimumSize(new Dimension(1040, 680));
+            frame.setSize(1240, 820);
+            addMenuRestoreListener(frame);
+            rulebookFrame = frame;
+
+            frame.setLocationRelativeTo(null);
+            frame.setVisible(true);
+        }
+
+        private void addMenuRestoreListener(final JFrame screenFrame) {
+            screenFrame.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosed(WindowEvent event) {
+                    if (screenFrame == gameFrame) {
+                        gameFrame = null;
+                    }
+                    if (screenFrame == rulebookFrame) {
+                        rulebookFrame = null;
+                    }
+                    if (menuFrame != null && menuFrame.isDisplayable()) {
+                        menuFrame.setVisible(true);
+                        menuFrame.toFront();
+                    }
+                }
+            });
+        }
     }
 }

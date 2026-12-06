@@ -53,6 +53,7 @@ public final class StartScreenPanel extends JPanel {
     private final JLabel title = new JLabel("CHESS 2.0");
     private final JLabel subtitle = new JLabel("Cờ vua cổ điển. Những quân cờ đặc biệt thay đổi mọi chiến thuật.");
     private final JLabel footer = new JLabel("BẢN DEMO  /  CHỌN MỘT CHẾ ĐỘ ĐỂ BẮT ĐẦU");
+    private final CloseButton closeButton = new CloseButton();
     private final MenuButton startButton = new MenuButton("Bắt đầu ván", true);
     private final MenuButton rulebookButton = new MenuButton("Sách luật", false);
     private final MenuButton exitButton = new MenuButton("Thoát", false);
@@ -136,6 +137,7 @@ public final class StartScreenPanel extends JPanel {
         add(startButton);
         add(rulebookButton);
         add(exitButton);
+        add(closeButton);
     }
 
     @Override
@@ -161,6 +163,7 @@ public final class StartScreenPanel extends JPanel {
                 buttonWidth, buttonHeight);
 
         footer.setBounds(left + 2, height - 46, textWidth, 20);
+        closeButton.setBounds(width - 58, 20, 38, 38);
     }
 
     @Override

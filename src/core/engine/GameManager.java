@@ -5,6 +5,7 @@ import java.util.List;
 import core.enums.GameState;
 import core.interfaces.IGameOverListener;
 import core.pieces.BasePiece;
+import core.ui.BoardPanel;
 import core.utils.Position;
 
 public class GameManager implements IGameOverListener {

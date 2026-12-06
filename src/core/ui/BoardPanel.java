@@ -1,4 +1,4 @@
-package core.engine;
+package core.ui;
 
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
@@ -18,6 +18,7 @@ import java.util.Map;
 import javax.imageio.ImageIO;
 import javax.swing.JPanel;
 
+import core.engine.BoardManager;
 import core.enums.BuffType;
 import core.interfaces.IActivatable;
 import core.interfaces.IMovable;

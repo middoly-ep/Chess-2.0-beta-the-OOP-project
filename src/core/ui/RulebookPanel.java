@@ -10,12 +10,9 @@ import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridBagLayout;
-import java.awt.Insets;
 import java.awt.LayoutManager;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Ellipse2D;
@@ -33,7 +30,6 @@ import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
-import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -133,24 +129,7 @@ public final class RulebookPanel extends JPanel {
         titleBlock.add(subtitle);
         header.add(titleBlock, BorderLayout.CENTER);
 
-        JButton closeButton = new JButton("Đóng");
-        closeButton.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        closeButton.setForeground(PAPER_LIGHT);
-        closeButton.setBackground(new Color(91, 52, 33));
-        closeButton.setFocusPainted(false);
-        closeButton.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(201, 157, 99)),
-                BorderFactory.createEmptyBorder(8, 18, 8, 18)));
-        closeButton.setMargin(new Insets(4, 10, 4, 10));
-        closeButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent event) {
-                java.awt.Window window = SwingUtilities.getWindowAncestor(RulebookPanel.this);
-                if (window != null) {
-                    window.dispose();
-                }
-            }
-        });
+        CloseButton closeButton = new CloseButton();
         header.add(closeButton, BorderLayout.EAST);
         return header;
     }
