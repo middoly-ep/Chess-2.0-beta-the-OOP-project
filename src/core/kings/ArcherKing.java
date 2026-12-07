@@ -6,10 +6,11 @@ import java.util.List;
 import core.engine.BoardManager;
 import core.enums.PieceType;
 import core.interfaces.IActivatable;
+import core.interfaces.IShootable;
 import core.pieces.BasePiece;
 import core.utils.Position;
 
-public class ArcherKing extends King implements IActivatable {
+public class ArcherKing extends King implements IActivatable, IShootable {
 	
 	private int activationLeft;
 	private List<Position> attackDirections = new ArrayList<>();
