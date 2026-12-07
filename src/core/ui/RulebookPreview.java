@@ -20,6 +20,7 @@ public final class RulebookPreview {
                     System.err.println("Không thể áp dụng giao diện hệ thống: " + exception.getMessage());
                 }
 
+                UiFonts.installDefaults();
                 JFrame frame = new JFrame("Rulebook Preview - Chess 2.0");
                 frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
                 frame.setContentPane(new RulebookPanel());

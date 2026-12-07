@@ -100,12 +100,14 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
 
         if (GetGameOverCloseBounds().contains(event.getPoint())) {
             if (closeAction != null) {
+                GameAudio.PlayMove();
                 closeAction.run();
             }
             return;
         }
 
         if (GetGameOverReplayBounds().contains(event.getPoint()) && replayAction != null) {
+            GameAudio.PlayMove();
             replayAction.run();
         }
     }
@@ -1101,7 +1103,7 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
         g2d.drawRoundRect(card.x, card.y, card.width, card.height, 26, 26);
 
         String titleText = "GAME OVER";
-        g2d.setFont(new Font("Segoe UI", Font.BOLD, 40));
+        g2d.setFont(UiFonts.font(Font.BOLD, 40));
         FontMetrics fmTitle = g2d.getFontMetrics();
         int titleX = card.x + (card.width - fmTitle.stringWidth(titleText)) / 2;
         int titleY = card.y + 82;
@@ -1109,7 +1111,7 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
         g2d.drawString(titleText, titleX, titleY);
 
         String subText = this.winner ? "Team A chiến thắng" : "Team B chiến thắng";
-        g2d.setFont(new Font("Segoe UI", Font.BOLD, 24));
+        g2d.setFont(UiFonts.font(Font.BOLD, 24));
         FontMetrics fmSub = g2d.getFontMetrics();
         int subX = card.x + (card.width - fmSub.stringWidth(subText)) / 2;
         g2d.setColor(Color.WHITE);
@@ -1121,7 +1123,7 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
         g2d.setColor(new Color(117, 223, 165));
         g2d.drawRoundRect(replay.x, replay.y, replay.width, replay.height, 14, 14);
         String replayText = "Chơi lại";
-        g2d.setFont(new Font("Segoe UI", Font.BOLD, 22));
+        g2d.setFont(UiFonts.font(Font.BOLD, 22));
         FontMetrics fmReplay = g2d.getFontMetrics();
         g2d.setColor(Color.WHITE);
         g2d.drawString(replayText,

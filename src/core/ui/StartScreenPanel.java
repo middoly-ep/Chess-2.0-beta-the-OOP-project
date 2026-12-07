@@ -91,17 +91,17 @@ public final class StartScreenPanel extends JPanel {
     }
 
     private void configureLabels() {
-        eyebrow.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        eyebrow.setFont(UiFonts.font(Font.BOLD, 12));
         eyebrow.setForeground(new Color(248, 231, 189));
 
-        title.setFont(new Font("Georgia", Font.BOLD, 62));
+        title.setFont(UiFonts.font(Font.BOLD, 62));
         title.setForeground(new Color(252, 248, 234));
         title.setHorizontalAlignment(SwingConstants.LEFT);
 
-        subtitle.setFont(new Font("Segoe UI", Font.PLAIN, 17));
+        subtitle.setFont(UiFonts.font(Font.PLAIN, 17));
         subtitle.setForeground(new Color(235, 239, 242));
 
-        footer.setFont(new Font("Segoe UI", Font.BOLD, 10));
+        footer.setFont(UiFonts.font(Font.BOLD, 10));
         footer.setForeground(new Color(214, 223, 235));
 
         add(eyebrow);
@@ -115,6 +115,7 @@ public final class StartScreenPanel extends JPanel {
             @Override
             public void actionPerformed(ActionEvent event) {
                 if (StartScreenPanel.this.startGameAction != null) {
+                    GameAudio.PlayMove();
                     StartScreenPanel.this.startGameAction.run();
                 }
             }
@@ -124,6 +125,7 @@ public final class StartScreenPanel extends JPanel {
             @Override
             public void actionPerformed(ActionEvent event) {
                 if (StartScreenPanel.this.rulebookAction != null) {
+                    GameAudio.PlayMove();
                     StartScreenPanel.this.rulebookAction.run();
                 }
             }
@@ -134,6 +136,7 @@ public final class StartScreenPanel extends JPanel {
             public void actionPerformed(ActionEvent event) {
                 java.awt.Window window = SwingUtilities.getWindowAncestor(StartScreenPanel.this);
                 if (window != null) {
+                    GameAudio.PlayMove();
                     window.dispatchEvent(new java.awt.event.WindowEvent(
                             window, java.awt.event.WindowEvent.WINDOW_CLOSING));
                 }
@@ -407,7 +410,7 @@ public final class StartScreenPanel extends JPanel {
         private MenuButton(String text, boolean primary) {
             super(text);
             this.primary = primary;
-            setFont(new Font("Segoe UI", Font.BOLD, 16));
+            setFont(UiFonts.font(Font.BOLD, 16));
             setFocusPainted(false);
             setBorderPainted(false);
             setContentAreaFilled(false);

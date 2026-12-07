@@ -35,6 +35,7 @@ public final class StartScreenPreview {
                     System.err.println("Không thể áp dụng giao diện hệ thống: " + exception.getMessage());
                 }
 
+                UiFonts.installDefaults();
                 new PreviewController().showStartScreen();
             }
         });
@@ -129,7 +130,7 @@ public final class StartScreenPreview {
             toolbar.setBackground(new Color(38, 42, 49));
 
             JLabel title = new JLabel("CHESS 2.0  /  VÁN ĐẤU");
-            title.setFont(new Font("Segoe UI", Font.BOLD, 12));
+            title.setFont(UiFonts.font(Font.BOLD, 12));
             title.setForeground(new Color(235, 226, 205));
             toolbar.add(title, BorderLayout.CENTER);
 

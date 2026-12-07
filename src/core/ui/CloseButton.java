@@ -14,6 +14,8 @@ import java.awt.event.MouseEvent;
 import javax.swing.JButton;
 import javax.swing.SwingUtilities;
 
+import core.audio.GameAudio;
+
 public final class CloseButton extends JButton {
     private static final long serialVersionUID = 1L;
     private static final Color RED = new Color(190, 48, 48);
@@ -52,6 +54,7 @@ public final class CloseButton extends JButton {
             public void actionPerformed(ActionEvent event) {
                 java.awt.Window window = SwingUtilities.getWindowAncestor(CloseButton.this);
                 if (window != null) {
+                    GameAudio.PlayMove();
                     window.dispatchEvent(new java.awt.event.WindowEvent(
                             window, java.awt.event.WindowEvent.WINDOW_CLOSING));
                 }
@@ -68,14 +71,17 @@ public final class CloseButton extends JButton {
         if (getModel().isPressed()) {
             background = new Color(151, 34, 34);
         }
+        int size = Math.min(getWidth(), getHeight());
+        int x = (getWidth() - size) / 2;
+        int y = (getHeight() - size) / 2;
         g2.setColor(background);
-        g2.fillRoundRect(1, 1, getWidth() - 2, getHeight() - 2, 9, 9);
+        g2.fillRoundRect(x + 1, y + 1, size - 2, size - 2, 3, 3);
 
         g2.setColor(Color.WHITE);
         g2.setStroke(new BasicStroke(2.8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        int inset = Math.max(11, getWidth() / 3);
-        g2.drawLine(inset, inset, getWidth() - inset, getHeight() - inset);
-        g2.drawLine(getWidth() - inset, inset, inset, getHeight() - inset);
+        int inset = Math.max(11, size / 3);
+        g2.drawLine(x + inset, y + inset, x + size - inset, y + size - inset);
+        g2.drawLine(x + size - inset, y + inset, x + inset, y + size - inset);
         g2.dispose();
     }
 }

@@ -1,10 +1,12 @@
 package core.ui;
 
+import java.awt.AWTEvent;
 import java.awt.AlphaComposite;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GradientPaint;
 import java.awt.Graphics;
@@ -13,6 +15,8 @@ import java.awt.GridBagLayout;
 import java.awt.LayoutManager;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.awt.Toolkit;
+import java.awt.event.AWTEventListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Ellipse2D;
@@ -45,6 +49,8 @@ import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.TreePath;
 
+import core.audio.GameAudio;
+
 public final class RulebookPanel extends JPanel {
     private static final long serialVersionUID = 1L;
     private static final Color INK = new Color(46, 34, 26);
@@ -55,8 +61,8 @@ public final class RulebookPanel extends JPanel {
     private static final Color MUTED = new Color(105, 78, 57);
     private static final Color DARK_TEXT = new Color(245, 232, 209);
     private static final Color DETAIL_MUTED = new Color(218, 196, 163);
-    private static final Font BODY_FONT = new Font("Segoe UI", Font.PLAIN, 13);
-    private static final Font SMALL_FONT = new Font("Segoe UI", Font.PLAIN, 11);
+    private static final Font BODY_FONT = UiFonts.font(Font.PLAIN, 13);
+    private static final Font SMALL_FONT = UiFonts.font(Font.PLAIN, 11);
 
     private final Map<String, PieceInfo> pieces = createPieces();
     private final Map<String, BufferedImage> spriteCache = new HashMap<String, BufferedImage>();
@@ -67,8 +73,32 @@ public final class RulebookPanel extends JPanel {
     private JTree pieceTree;
     private JScrollPane detailScroll;
     private WoodDetailPanel detailPanel;
+    private final AWTEventListener clickSoundListener = new AWTEventListener() {
+        @Override
+        public void eventDispatched(AWTEvent event) {
+            if (!(event instanceof MouseEvent)) {
+                return;
+            }
+
+            MouseEvent mouseEvent = (MouseEvent) event;
+            if (mouseEvent.getID() != MouseEvent.MOUSE_PRESSED
+                    || !SwingUtilities.isLeftMouseButton(mouseEvent)) {
+                return;
+            }
+
+            Component source = mouseEvent.getComponent();
+            if (source == null || source instanceof CloseButton) {
+                return;
+            }
+            if (source == RulebookPanel.this
+                    || SwingUtilities.isDescendingFrom(source, RulebookPanel.this)) {
+                GameAudio.PlayMove();
+            }
+        }
+    };
 
     public RulebookPanel() {
+        UiFonts.installDefaults();
         lightWood = loadWoodTile("RULEBOOK_WOOD_LIGHT_TILE.png", false);
         darkWood = loadWoodTile("RULEBOOK_WOOD_DARK_TILE.png", true);
 
@@ -80,6 +110,21 @@ public final class RulebookPanel extends JPanel {
         add(createColumns(), BorderLayout.CENTER);
 
         showEmptyDetails();
+    }
+
+    @Override
+    public void addNotify() {
+        super.addNotify();
+        Toolkit.getDefaultToolkit().addAWTEventListener(
+                clickSoundListener, AWTEvent.MOUSE_EVENT_MASK);
+        GameAudio.PlayMainMenuMusic();
+    }
+
+    @Override
+    public void removeNotify() {
+        Toolkit.getDefaultToolkit().removeAWTEventListener(clickSoundListener);
+        GameAudio.StopMusic();
+        super.removeNotify();
     }
 
     @Override
@@ -111,11 +156,11 @@ public final class RulebookPanel extends JPanel {
         titleBlock.setLayout(new BoxLayout(titleBlock, BoxLayout.Y_AXIS));
 
         JLabel kicker = new JLabel("CHESS 2.0  /  SỔ TAY");
-        kicker.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        kicker.setFont(UiFonts.font(Font.BOLD, 11));
         kicker.setForeground(ACCENT);
 
         JLabel title = new JLabel("Rulebook");
-        title.setFont(new Font("Georgia", Font.BOLD, 30));
+        title.setFont(UiFonts.font(Font.BOLD, 30));
         title.setForeground(INK);
 
         JLabel subtitle = new JLabel("Chọn một quân trong cây danh mục để xem luật và kỹ năng.");
@@ -130,7 +175,10 @@ public final class RulebookPanel extends JPanel {
         header.add(titleBlock, BorderLayout.CENTER);
 
         CloseButton closeButton = new CloseButton();
-        header.add(closeButton, BorderLayout.EAST);
+        JPanel closeButtonHolder = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        closeButtonHolder.setOpaque(false);
+        closeButtonHolder.add(closeButton);
+        header.add(closeButtonHolder, BorderLayout.EAST);
         return header;
     }
 
@@ -160,7 +208,7 @@ public final class RulebookPanel extends JPanel {
         JPanel heading = new JPanel(new BorderLayout());
         heading.setOpaque(false);
         JLabel label = new JLabel("DANH MỤC QUÂN CỜ");
-        label.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        label.setFont(UiFonts.font(Font.BOLD, 12));
         label.setForeground(ACCENT);
         heading.add(label, BorderLayout.WEST);
 
@@ -280,7 +328,8 @@ public final class RulebookPanel extends JPanel {
                 }
                 Object userObject = ((DefaultMutableTreeNode) nodeObject).getUserObject();
                 if (userObject instanceof TreeItem) {
-                    showTreeItem((TreeItem) userObject);
+                    TreeItem item = (TreeItem) userObject;
+                    showTreeItem(item);
                 }
             }
         });
@@ -368,7 +417,7 @@ public final class RulebookPanel extends JPanel {
         DetailContentPanel empty = new DetailContentPanel(new GridBagLayout());
         empty.setOpaque(false);
         JLabel prompt = new JLabel("Chọn một quân cờ ở danh mục bên trái");
-        prompt.setFont(new Font(Font.DIALOG, Font.PLAIN, 20));
+        prompt.setFont(UiFonts.font(Font.PLAIN, 20));
         prompt.setForeground(DARK_TEXT);
         empty.add(prompt);
         detailScroll.setViewportView(empty);
@@ -384,7 +433,7 @@ public final class RulebookPanel extends JPanel {
         icon.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JLabel title = new JLabel(group.title);
-        title.setFont(new Font("Georgia", Font.BOLD, 28));
+        title.setFont(UiFonts.font(Font.BOLD, 28));
         title.setForeground(DARK_TEXT);
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
@@ -429,15 +478,15 @@ public final class RulebookPanel extends JPanel {
         titleBlock.setLayout(new BoxLayout(titleBlock, BoxLayout.Y_AXIS));
 
         JLabel category = new JLabel(piece.category.toUpperCase());
-        category.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        category.setFont(UiFonts.font(Font.BOLD, 11));
         category.setForeground(GOLD);
 
         JLabel title = new JLabel(piece.name);
-        title.setFont(new Font("Georgia", Font.BOLD, 28));
+        title.setFont(UiFonts.font(Font.BOLD, 28));
         title.setForeground(DARK_TEXT);
 
         JLabel status = new JLabel(piece.active.equals("Không có.") ? "NỘI TẠI / CƠ BẢN" : "CÓ KỸ NĂNG CHỦ ĐỘNG");
-        status.setFont(new Font("Segoe UI", Font.BOLD, 10));
+        status.setFont(UiFonts.font(Font.BOLD, 10));
         status.setForeground(DETAIL_MUTED);
 
         titleBlock.add(category);
@@ -462,7 +511,7 @@ public final class RulebookPanel extends JPanel {
 
     private void addDetailSection(JPanel content, String headingText, String bodyText) {
         JLabel heading = new JLabel(headingText);
-        heading.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        heading.setFont(UiFonts.font(Font.BOLD, 11));
         heading.setForeground(GOLD);
         heading.setAlignmentX(Component.LEFT_ALIGNMENT);
         heading.setBorder(BorderFactory.createEmptyBorder(10, 0, 5, 0));
@@ -478,7 +527,7 @@ public final class RulebookPanel extends JPanel {
 
     private JTextArea createDescriptionText(String text, int fontSize) {
         JTextArea body = new JTextArea(text);
-        body.setFont(new Font(Font.DIALOG, Font.PLAIN, fontSize));
+        body.setFont(UiFonts.font(Font.PLAIN, fontSize));
         body.setForeground(DARK_TEXT);
         body.setLineWrap(true);
         body.setWrapStyleWord(true);
@@ -563,7 +612,7 @@ public final class RulebookPanel extends JPanel {
                 initials = trimmed.toUpperCase();
             }
         }
-        g2.setFont(new Font("Georgia", Font.BOLD, Math.max(11, size / 4)));
+        g2.setFont(UiFonts.font(Font.BOLD, Math.max(11, size / 4)));
         g2.setColor(new Color(73, 43, 29));
         int textWidth = g2.getFontMetrics().stringWidth(initials);
         g2.drawString(initials, (size - textWidth) / 2, size / 2 + g2.getFontMetrics().getAscent() / 3);
@@ -955,7 +1004,7 @@ public final class RulebookPanel extends JPanel {
                 boolean expanded, boolean leaf, int row, boolean hasFocus) {
             super.getTreeCellRendererComponent(tree, value, selected, expanded, leaf, row, hasFocus);
             setOpaque(selected);
-            setFont(new Font("Segoe UI", Font.PLAIN, 13));
+            setFont(UiFonts.font(Font.PLAIN, 13));
             setForeground(selected ? PAPER_LIGHT : INK);
 
             if (value instanceof DefaultMutableTreeNode) {
@@ -965,7 +1014,7 @@ public final class RulebookPanel extends JPanel {
                     setText(item.title);
                     setIcon(getPieceIcon(item.sprite, item.title, 22));
                     if (item.piece == null) {
-                        setFont(new Font("Segoe UI", Font.BOLD, 13));
+                        setFont(UiFonts.font(Font.BOLD, 13));
                     }
                 }
             }
