@@ -22,6 +22,7 @@ public class EmpoweredPawn extends Pawn implements IActivatable {
 
 	@Override
 	public boolean OnActivate(BoardManager board, Position position) {
+		board.NotifySwap(this.position, position);
 		board.SwapPiece(this.position, position);
 		return true;
 	}

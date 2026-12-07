@@ -90,6 +90,31 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
                 new Position(origin.x, origin.y), null, 1, forwardDirection));
     }
 
+    @Override
+    public void OnSacrifice(Position position) {
+        AddVisualEffect(new VisualEffect(EffectType.SACRIFICE,
+                new Position(position.x, position.y), null, 1));
+    }
+
+    @Override
+    public void OnNuke(Position center, int radius) {
+        AddVisualEffect(new VisualEffect(EffectType.NUKE,
+                new Position(center.x, center.y), null, Math.max(1, radius)));
+    }
+
+    @Override
+    public void OnShockwave(int forwardDirection) {
+        AddVisualEffect(new VisualEffect(EffectType.SHOCKWAVE,
+                null, null, 1, forwardDirection));
+    }
+
+    @Override
+    public void OnSwap(Position firstPosition, Position secondPosition) {
+        AddVisualEffect(new VisualEffect(EffectType.SWAP,
+                new Position(firstPosition.x, firstPosition.y),
+                new Position(secondPosition.x, secondPosition.y), 1));
+    }
+
     private void AddVisualEffect(final VisualEffect effect) {
         Runnable addEffect = new Runnable() {
             @Override
@@ -140,6 +165,14 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
                 DrawExplosionEffect(effectGraphics, effect, progress);
             } else if (effect.type == EffectType.SUMMON) {
                 DrawSummonEffect(effectGraphics, effect, progress);
+            } else if (effect.type == EffectType.SACRIFICE) {
+                DrawSacrificeEffect(effectGraphics, effect, progress);
+            } else if (effect.type == EffectType.NUKE) {
+                DrawNukeEffect(effectGraphics, effect, progress);
+            } else if (effect.type == EffectType.SHOCKWAVE) {
+                DrawShockwaveEffect(effectGraphics, effect, progress);
+            } else if (effect.type == EffectType.SWAP) {
+                DrawSwapEffect(effectGraphics, effect, progress);
             } else {
                 DrawSlashEffect(effectGraphics, effect, progress);
             }
@@ -320,11 +353,206 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
         g2d.draw(new Line2D.Double(centerX, centerY, bladeX, bladeY));
     }
 
+    private void DrawSacrificeEffect(Graphics2D g2d, VisualEffect effect, double progress) {
+        double centerX = (effect.origin.y + 0.5) * TILE_SIZE;
+        double centerY = (effect.origin.x + 0.5) * TILE_SIZE;
+        double fade = 1.0 - progress;
+        double ringRadius = TILE_SIZE * (0.12 + progress * 0.38);
+        double rise = TILE_SIZE * progress * 0.55;
+
+        g2d.setComposite(AlphaComposite.SrcOver.derive((float) (fade * 0.28)));
+        g2d.setColor(new Color(130, 55, 220));
+        g2d.fill(new Ellipse2D.Double(centerX - ringRadius, centerY - ringRadius,
+                ringRadius * 2, ringRadius * 2));
+
+        g2d.setComposite(AlphaComposite.SrcOver.derive((float) fade));
+        g2d.setColor(new Color(205, 155, 255));
+        g2d.setStroke(new BasicStroke(3.0f));
+        g2d.draw(new Ellipse2D.Double(centerX - ringRadius, centerY - ringRadius,
+                ringRadius * 2, ringRadius * 2));
+
+        g2d.setColor(new Color(255, 230, 160));
+        g2d.setStroke(new BasicStroke(3.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2d.draw(new Line2D.Double(centerX, centerY + TILE_SIZE * 0.2,
+                centerX, centerY - rise));
+
+        for (int particle = 0; particle < 8; particle++) {
+            double angle = Math.PI * 2.0 * particle / 8.0 + progress * Math.PI;
+            double distance = TILE_SIZE * (0.12 + progress * 0.28);
+            double x = centerX + Math.cos(angle) * distance;
+            double y = centerY + Math.sin(angle) * distance - rise;
+            double size = 4.0 + (particle % 3) * 2.0;
+            g2d.setColor(particle % 2 == 0
+                    ? new Color(225, 190, 255)
+                    : new Color(255, 218, 130));
+            g2d.fill(new Ellipse2D.Double(x - size, y - size, size * 2, size * 2));
+        }
+    }
+
+    private void DrawNukeEffect(Graphics2D g2d, VisualEffect effect, double progress) {
+        double centerX = (effect.origin.y + 0.5) * TILE_SIZE;
+        double centerY = (effect.origin.x + 0.5) * TILE_SIZE;
+        double maxRadius = effect.radius * TILE_SIZE * 0.9;
+        double shockwaveRadius = maxRadius * (0.08 + progress * 0.92);
+        float fade = (float) (1.0 - progress);
+        double cloudScale = 0.45 + progress * 0.75;
+        double cloudWidth = TILE_SIZE * cloudScale;
+        double cloudHeight = TILE_SIZE * cloudScale * 0.55;
+        double cloudY = centerY - TILE_SIZE * (0.12 + progress * 0.48);
+        double stemWidth = cloudWidth * 0.28;
+        double stemHeight = cloudHeight * 0.9;
+
+        g2d.setComposite(AlphaComposite.SrcOver.derive(fade * 0.18f));
+        g2d.setColor(new Color(255, 96, 20));
+        g2d.fill(new Ellipse2D.Double(centerX - shockwaveRadius, centerY - shockwaveRadius,
+                shockwaveRadius * 2, shockwaveRadius * 2));
+
+        g2d.setComposite(AlphaComposite.SrcOver.derive(fade));
+        g2d.setColor(new Color(255, 190, 75));
+        g2d.setStroke(new BasicStroke(5.0f));
+        g2d.draw(new Ellipse2D.Double(centerX - shockwaveRadius, centerY - shockwaveRadius,
+                shockwaveRadius * 2, shockwaveRadius * 2));
+
+        g2d.setComposite(AlphaComposite.SrcOver.derive(fade * 0.9f));
+        g2d.setColor(new Color(255, 116, 28));
+        g2d.fill(new Ellipse2D.Double(centerX - stemWidth / 2.0,
+                cloudY + cloudHeight * 0.45, stemWidth, stemHeight));
+        g2d.fill(new Ellipse2D.Double(centerX - cloudWidth * 0.36, cloudY + cloudHeight * 0.18,
+                cloudWidth * 0.72, cloudHeight * 0.62));
+        g2d.fill(new Ellipse2D.Double(centerX - cloudWidth * 0.5, cloudY + cloudHeight * 0.38,
+                cloudWidth * 0.52, cloudHeight * 0.48));
+        g2d.fill(new Ellipse2D.Double(centerX - cloudWidth * 0.02, cloudY + cloudHeight * 0.34,
+                cloudWidth * 0.52, cloudHeight * 0.48));
+
+        g2d.setComposite(AlphaComposite.SrcOver.derive(fade * 0.85f));
+        g2d.setColor(new Color(255, 238, 170));
+        double flashRadius = TILE_SIZE * (0.34 - progress * 0.22);
+        g2d.fill(new Ellipse2D.Double(centerX - flashRadius, centerY - flashRadius,
+                flashRadius * 2, flashRadius * 2));
+
+        g2d.setComposite(AlphaComposite.SrcOver.derive(fade * 0.65f));
+        g2d.setColor(new Color(255, 225, 150));
+        g2d.setStroke(new BasicStroke(3.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        for (int ray = 0; ray < 16; ray++) {
+            double angle = Math.PI * 2.0 * ray / 16.0;
+            double innerRadius = flashRadius * 0.8;
+            double outerRadius = shockwaveRadius * (1.1 + (ray % 2) * 0.12);
+            g2d.draw(new Line2D.Double(
+                    centerX + Math.cos(angle) * innerRadius,
+                    centerY + Math.sin(angle) * innerRadius,
+                    centerX + Math.cos(angle) * outerRadius,
+                    centerY + Math.sin(angle) * outerRadius));
+        }
+    }
+
+    private void DrawShockwaveEffect(Graphics2D g2d, VisualEffect effect, double progress) {
+        double waveMargin = TILE_SIZE * 0.6;
+        double travelDistance = getHeight() + waveMargin * 2.0;
+        double waveY;
+        if (effect.forwardDirection > 0) {
+            waveY = -waveMargin + travelDistance * progress;
+        } else {
+            waveY = getHeight() + waveMargin - travelDistance * progress;
+        }
+
+        double trailLength = TILE_SIZE * 1.8;
+        double trailStart;
+        double trailEnd;
+        Color trailStartColor;
+        Color trailEndColor;
+        if (effect.forwardDirection > 0) {
+            trailStart = waveY - trailLength;
+            trailEnd = waveY;
+            trailStartColor = new Color(255, 255, 255, 0);
+            trailEndColor = new Color(245, 252, 255, 150);
+        } else {
+            trailStart = waveY;
+            trailEnd = waveY + trailLength;
+            trailStartColor = new Color(245, 252, 255, 150);
+            trailEndColor = new Color(255, 255, 255, 0);
+        }
+
+        g2d.setPaint(new java.awt.GradientPaint(0.0f, (float) trailStart, trailStartColor,
+                0.0f, (float) trailEnd, trailEndColor));
+        g2d.fillRect(0, (int) Math.floor(Math.min(trailStart, trailEnd)),
+                getWidth(), (int) Math.ceil(Math.abs(trailEnd - trailStart)));
+
+        Path2D.Double waveFront = new Path2D.Double();
+        double amplitude = 10.0;
+        waveFront.moveTo(0.0, waveY + Math.sin(progress * Math.PI * 8.0) * amplitude);
+        for (int x = 8; x <= getWidth(); x += 8) {
+            double y = waveY + Math.sin(x * 0.035 + progress * Math.PI * 8.0) * amplitude;
+            waveFront.lineTo(x, y);
+        }
+
+        g2d.setColor(new Color(225, 246, 255, 150));
+        g2d.setStroke(new BasicStroke(22.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2d.draw(waveFront);
+        g2d.setColor(Color.WHITE);
+        g2d.setStroke(new BasicStroke(8.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2d.draw(waveFront);
+        g2d.setColor(new Color(255, 255, 255, 210));
+        g2d.setStroke(new BasicStroke(2.0f));
+        g2d.draw(new Line2D.Double(0.0, waveY, getWidth(), waveY));
+    }
+
+    private void DrawSwapEffect(Graphics2D g2d, VisualEffect effect, double progress) {
+        DrawSwapVortex(g2d, effect.origin, progress);
+        DrawSwapVortex(g2d, effect.target, progress);
+    }
+
+    private void DrawSwapVortex(Graphics2D g2d, Position position, double progress) {
+        double centerX = (position.y + 0.5) * TILE_SIZE;
+        double centerY = (position.x + 0.5) * TILE_SIZE;
+        double fade = 1.0 - progress;
+        double maxRadius = TILE_SIZE * (0.12 + progress * 0.38);
+        double rotation = progress * Math.PI * 6.0;
+
+        g2d.setComposite(AlphaComposite.SrcOver.derive((float) (fade * 0.22)));
+        g2d.setColor(new Color(132, 52, 220));
+        g2d.fill(new Ellipse2D.Double(centerX - maxRadius, centerY - maxRadius * 0.72,
+                maxRadius * 2, maxRadius * 1.44));
+
+        g2d.setComposite(AlphaComposite.SrcOver.derive((float) fade));
+        for (int spiralIndex = 0; spiralIndex < 2; spiralIndex++) {
+            Path2D.Double spiral = new Path2D.Double();
+            int steps = 72;
+            double phase = rotation + spiralIndex * Math.PI;
+            for (int step = 0; step <= steps; step++) {
+                double progressAlongSpiral = (double) step / steps;
+                double angle = phase + progressAlongSpiral * Math.PI * 4.0;
+                double radius = maxRadius * (0.12 + progressAlongSpiral * 0.88);
+                double x = centerX + Math.cos(angle) * radius;
+                double y = centerY + Math.sin(angle) * radius * 0.72;
+                if (step == 0) {
+                    spiral.moveTo(x, y);
+                } else {
+                    spiral.lineTo(x, y);
+                }
+            }
+
+            g2d.setColor(spiralIndex == 0
+                    ? new Color(220, 180, 255)
+                    : new Color(155, 90, 245));
+            g2d.setStroke(new BasicStroke(3.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g2d.draw(spiral);
+        }
+
+        double coreRadius = TILE_SIZE * 0.07 * fade;
+        g2d.setColor(new Color(245, 225, 255));
+        g2d.fill(new Ellipse2D.Double(centerX - coreRadius, centerY - coreRadius,
+                coreRadius * 2, coreRadius * 2));
+    }
+
     private enum EffectType {
         SHOT,
         EXPLOSION,
         SUMMON,
-        SLASH
+        SLASH,
+        SACRIFICE,
+        NUKE,
+        SHOCKWAVE,
+        SWAP
     }
 
     private static final class VisualEffect {
@@ -353,6 +581,14 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
                 this.durationNanos = 620_000_000L;
             } else if (type == EffectType.SLASH) {
                 this.durationNanos = 360_000_000L;
+            } else if (type == EffectType.SACRIFICE) {
+                this.durationNanos = 720_000_000L;
+            } else if (type == EffectType.NUKE) {
+                this.durationNanos = 1_100_000_000L;
+            } else if (type == EffectType.SHOCKWAVE) {
+                this.durationNanos = 900_000_000L;
+            } else if (type == EffectType.SWAP) {
+                this.durationNanos = 800_000_000L;
             } else {
                 this.durationNanos = 760_000_000L;
             }

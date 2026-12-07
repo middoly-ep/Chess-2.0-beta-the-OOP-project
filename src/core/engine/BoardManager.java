@@ -138,6 +138,30 @@ public final class BoardManager {
 			effectListener.OnSlash(origin, forwardDirection);
 		}
 	}
+
+	public void NotifySacrifice(Position position) {
+		if (effectListener != null) {
+			effectListener.OnSacrifice(position);
+		}
+	}
+
+	public void NotifyNuke(Position center, int radius) {
+		if (effectListener != null) {
+			effectListener.OnNuke(center, radius);
+		}
+	}
+
+	public void NotifyShockwave(int forwardDirection) {
+		if (effectListener != null) {
+			effectListener.OnShockwave(forwardDirection);
+		}
+	}
+
+	public void NotifySwap(Position firstPosition, Position secondPosition) {
+		if (effectListener != null) {
+			effectListener.OnSwap(firstPosition, secondPosition);
+		}
+	}
 	
 	public boolean IsKingPendingDeath() {
 		return kingManager.IsKingPendingDeath();

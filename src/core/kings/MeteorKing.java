@@ -51,8 +51,10 @@ public class MeteorKing extends King implements IActivatable {
 		
 		if (sacrificesLeft == 0) {
 			for (Position sacrificePos : sacrifices) {
+				board.NotifySacrifice(sacrificePos);
 				board.RemovePiece(sacrificePos);
 			}
+			board.NotifyNuke(target.GetPosition(), 3);
 			board.AttackPiece(target.GetPosition(), this, true);
 			sacrifices.clear();
 			return true;

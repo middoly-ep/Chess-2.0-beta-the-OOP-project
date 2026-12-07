@@ -8,4 +8,12 @@ public interface IBoardEffectListener {
 	void OnSummon(Position position);
 	default void OnSlash(Position origin, int forwardDirection) {
 	}
+	default void OnSacrifice(Position position) {
+	}
+	default void OnNuke(Position center, int radius) {
+	}
+	default void OnShockwave(int forwardDirection) {
+	}
+	default void OnSwap(Position firstPosition, Position secondPosition) {
+	}
 }

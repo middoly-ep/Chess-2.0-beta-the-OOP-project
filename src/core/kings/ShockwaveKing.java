@@ -30,7 +30,9 @@ public class ShockwaveKing extends King implements IActivatable {
 	public boolean OnActivate(BoardManager board, Position position) {
 		if (activationLeft <= 0) return true;
 		
-		board.PushPiece(!this.isWhite);
+		boolean pushedColor = !this.isWhite;
+		board.NotifyShockwave(pushedColor ? 1 : -1);
+		board.PushPiece(pushedColor);
 		activationLeft--;
 		
 		return true;
