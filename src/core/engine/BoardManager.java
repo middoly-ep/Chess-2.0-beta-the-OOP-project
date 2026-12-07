@@ -132,6 +132,12 @@ public final class BoardManager {
 			effectListener.OnSummon(position);
 		}
 	}
+
+	public void NotifySlash(Position origin, int forwardDirection) {
+		if (effectListener != null) {
+			effectListener.OnSlash(origin, forwardDirection);
+		}
+	}
 	
 	public boolean IsKingPendingDeath() {
 		return kingManager.IsKingPendingDeath();

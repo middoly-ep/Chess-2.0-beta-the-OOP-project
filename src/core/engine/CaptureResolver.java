@@ -1,10 +1,8 @@
 package core.engine;
 
 import core.enums.BuffType;
-import core.interfaces.IShootable;
 import core.kings.King;
 import core.pieces.BasePiece;
-import core.pieces.Cannon;
 import core.pieces.Mirror;
 import core.utils.Position;
 
@@ -36,7 +34,6 @@ public final class CaptureResolver {
 	}
 
 	public boolean AttackPiece(Position position, BasePiece piece, boolean isShooting) {
-		boolean attackerCanShoot = piece instanceof IShootable;
 		if (piece != null && board.isValidSquare(piece.GetPosition())) {
 			BasePiece boardPiece = board.GetPieceAtPosition(piece.GetPosition());
 			if (boardPiece instanceof Mirror && ((Mirror) boardPiece).IsMirroredPiece(piece)) {
@@ -46,9 +43,6 @@ public final class CaptureResolver {
 
 		BasePiece target = board.GetPieceAtPosition(position);
 		if (target == null) return false;
-		if (attackerCanShoot && piece != null && (isShooting || piece instanceof Cannon)) {
-			board.NotifyShot(piece.GetPosition(), position);
-		}
 
 		BasePiece pristineTarget = target.Clone();
 
@@ -69,7 +63,7 @@ public final class CaptureResolver {
 			BasePiece attacker = piece.OnCapture(pristineTarget);
 			board.RemovePiece(position);
 
-			if (attacker != null && (!attackerCanShoot || !isShooting)) {
+			if (attacker != null && !isShooting) {
 				if (board.GetPieceAtPosition(piece.GetPosition()) == piece
 						|| board.GetPieceAtPosition(piece.GetPosition()) == attacker) {
 					Position from = piece.GetPosition();

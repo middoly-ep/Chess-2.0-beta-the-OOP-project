@@ -40,14 +40,27 @@ public class ArcherKing extends King implements IActivatable, IShootable {
 		
 		for (Position direction : attackDirections) {
 			Position nextPosition = new Position(this.position.x + direction.x, this.position.y + direction.y);
+			Position lastValidPosition = null;
+			boolean shotEffectPlayed = false;
 			while (board.isValidSquare(nextPosition)) {
+				lastValidPosition = new Position(nextPosition.x, nextPosition.y);
 				BasePiece target = board.GetPieceAtPosition(nextPosition);
 				if (target != null && target.GetColor() != this.isWhite) {
-					if (!(target instanceof King)) board.AttackPiece(nextPosition, this, true);
+					board.NotifyShot(this.position, nextPosition);
+					shotEffectPlayed = true;
+					if (!(target instanceof King)) {
+						board.AttackPiece(nextPosition, this, true);
+					}
 					break;
 				}
 				nextPosition.x += direction.x;
 				nextPosition.y += direction.y;
+			}
+			if (!shotEffectPlayed) {
+				if (lastValidPosition == null) {
+					lastValidPosition = nextPosition;
+				}
+				board.NotifyShot(this.position, lastValidPosition);
 			}
 		}
 		activationLeft--;

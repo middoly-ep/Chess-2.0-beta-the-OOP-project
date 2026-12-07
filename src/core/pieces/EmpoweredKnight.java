@@ -31,7 +31,7 @@ public class EmpoweredKnight extends Knight{
 	
 	@Override
 	public boolean Capture(BoardManager board, Position target, boolean isShiftDown) {
-		board.AttackPiece(target, this, isShiftDown);
+		board.AttackPiece(target, this, false);
 
 		return ConsumeMove();
 	}

@@ -78,6 +78,12 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
                 new Position(position.x, position.y), null, 1));
     }
 
+    @Override
+    public void OnSlash(Position origin, int forwardDirection) {
+        AddVisualEffect(new VisualEffect(EffectType.SLASH,
+                new Position(origin.x, origin.y), null, 1, forwardDirection));
+    }
+
     private void AddVisualEffect(final VisualEffect effect) {
         Runnable addEffect = new Runnable() {
             @Override
@@ -126,8 +132,10 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
                 DrawShotEffect(effectGraphics, effect, progress);
             } else if (effect.type == EffectType.EXPLOSION) {
                 DrawExplosionEffect(effectGraphics, effect, progress);
-            } else {
+            } else if (effect.type == EffectType.SUMMON) {
                 DrawSummonEffect(effectGraphics, effect, progress);
+            } else {
+                DrawSlashEffect(effectGraphics, effect, progress);
             }
             effectGraphics.dispose();
         }
@@ -256,10 +264,61 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
                 flashRadius * 2, flashRadius * 2));
     }
 
+    private void DrawSlashEffect(Graphics2D g2d, VisualEffect effect, double progress) {
+        double centerX = (effect.origin.y + 0.5) * TILE_SIZE;
+        double centerY = (effect.origin.x + 0.5) * TILE_SIZE;
+        double facingAngle = effect.forwardDirection < 0 ? -Math.PI / 2.0 : Math.PI / 2.0;
+        double sweepDirection = effect.forwardDirection < 0 ? 1.0 : -1.0;
+        double startAngle = facingAngle - sweepDirection * Math.toRadians(60.0);
+        double currentAngle = startAngle
+                + sweepDirection * Math.toRadians(120.0) * progress;
+        double radius = TILE_SIZE * Math.sqrt(2.0);
+        float fade = (float) (1.0 - progress);
+
+        Path2D.Double fan = new Path2D.Double();
+        fan.moveTo(centerX, centerY);
+        fan.lineTo(centerX + Math.cos(startAngle) * radius,
+                centerY + Math.sin(startAngle) * radius);
+        int arcSteps = Math.max(1, (int) Math.ceil(36.0 * progress));
+        for (int step = 1; step <= arcSteps; step++) {
+            double angle = startAngle + (currentAngle - startAngle) * step / arcSteps;
+            fan.lineTo(centerX + Math.cos(angle) * radius,
+                    centerY + Math.sin(angle) * radius);
+        }
+        fan.closePath();
+
+        g2d.setComposite(AlphaComposite.SrcOver.derive(fade * 0.24f));
+        g2d.setColor(Color.WHITE);
+        g2d.fill(fan);
+
+        Path2D.Double arcTrail = new Path2D.Double();
+        for (int step = 0; step <= arcSteps; step++) {
+            double angle = startAngle + (currentAngle - startAngle) * step / arcSteps;
+            double x = centerX + Math.cos(angle) * radius;
+            double y = centerY + Math.sin(angle) * radius;
+            if (step == 0) {
+                arcTrail.moveTo(x, y);
+            } else {
+                arcTrail.lineTo(x, y);
+            }
+        }
+        g2d.setComposite(AlphaComposite.SrcOver.derive(fade * 0.75f));
+        g2d.setColor(new Color(255, 255, 255));
+        g2d.setStroke(new BasicStroke(5.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2d.draw(arcTrail);
+
+        double bladeX = centerX + Math.cos(currentAngle) * radius;
+        double bladeY = centerY + Math.sin(currentAngle) * radius;
+        g2d.setComposite(AlphaComposite.SrcOver.derive(fade));
+        g2d.setStroke(new BasicStroke(4.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2d.draw(new Line2D.Double(centerX, centerY, bladeX, bladeY));
+    }
+
     private enum EffectType {
         SHOT,
         EXPLOSION,
-        SUMMON
+        SUMMON,
+        SLASH
     }
 
     private static final class VisualEffect {
@@ -267,18 +326,27 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
         private final Position origin;
         private final Position target;
         private final int radius;
+        private final int forwardDirection;
         private final long startTimeNanos = System.nanoTime();
         private final long durationNanos;
 
         private VisualEffect(EffectType type, Position origin, Position target, int radius) {
+            this(type, origin, target, radius, 0);
+        }
+
+        private VisualEffect(EffectType type, Position origin, Position target, int radius,
+                int forwardDirection) {
             this.type = type;
             this.origin = origin;
             this.target = target;
             this.radius = radius;
+            this.forwardDirection = forwardDirection;
             if (type == EffectType.SHOT) {
                 this.durationNanos = 260_000_000L;
             } else if (type == EffectType.EXPLOSION) {
                 this.durationNanos = 620_000_000L;
+            } else if (type == EffectType.SLASH) {
+                this.durationNanos = 360_000_000L;
             } else {
                 this.durationNanos = 760_000_000L;
             }

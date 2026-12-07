@@ -16,6 +16,8 @@ public class ThreeHeadedPawn extends Pawn {
 		if (this.isWhite) direction = -1;
 		else direction = 1;
 		
+		board.NotifySlash(this.position, direction);
+
 		Position[] AttackedSquares = {
 			new Position(this.position.x + direction, this.position.y - 1),
 			new Position(this.position.x + direction, this.position.y),
