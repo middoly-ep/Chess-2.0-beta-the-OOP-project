@@ -26,6 +26,7 @@ public class Skull extends BasePiece implements IActivatable {
 	    BasePiece target = board.GetPieceAtPosition(position);
 	    if (target != null) {
 	        target.AddBuff(BuffType.INSTAKILL);
+	        board.NotifyConsumable(this.position);
 	        board.RemovePiece(this.position);
 	    }
 	    

@@ -24,7 +24,9 @@ public class EmpoweredKnight extends Knight{
 	
 	@Override
 	public boolean Move(BoardManager board, Position position) {
-		board.MovePiece(this.GetPosition(), position);
+		Position origin = new Position(this.GetPosition().x, this.GetPosition().y);
+		board.MovePiece(origin, position);
+		board.NotifyMove(origin, position);
 
 		return ConsumeMove();
 	}

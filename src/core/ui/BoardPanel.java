@@ -30,6 +30,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
+import core.audio.GameAudio;
 import core.engine.BoardManager;
 import core.enums.BuffType;
 import core.interfaces.IActivatable;
@@ -111,8 +112,34 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
 
     @Override
     public void OnShot(Position origin, Position target) {
+        GameAudio.PlayShot();
         AddVisualEffect(new VisualEffect(EffectType.SHOT,
                 new Position(origin.x, origin.y), new Position(target.x, target.y), 1));
+    }
+
+    @Override
+    public void OnMove(Position origin, Position target) {
+        GameAudio.PlayMove();
+    }
+
+    @Override
+    public void OnCapture(Position target) {
+        GameAudio.PlayCapture();
+    }
+
+    @Override
+    public void OnOrbFusion(Position target) {
+        GameAudio.PlayOrbFusion();
+    }
+
+    @Override
+    public void OnEaterFeed(Position position) {
+        GameAudio.PlayEater();
+    }
+
+    @Override
+    public void OnConsumable(Position position) {
+        GameAudio.PlayConsumable();
     }
 
     @Override
@@ -122,12 +149,14 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
 
     @Override
     public void OnExplosion(Position center, int radius, double visualScale) {
+        GameAudio.PlayExplosion();
         AddVisualEffect(new VisualEffect(EffectType.EXPLOSION,
                 new Position(center.x, center.y), null, Math.max(1, radius), visualScale));
     }
 
     @Override
     public void OnSummon(Position position) {
+        GameAudio.PlaySummon();
         AddVisualEffect(new VisualEffect(EffectType.SUMMON,
                 new Position(position.x, position.y), null, 1));
     }
@@ -146,18 +175,21 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
 
     @Override
     public void OnNuke(Position center, int radius) {
+        GameAudio.PlayExplosion();
         AddVisualEffect(new VisualEffect(EffectType.NUKE,
                 new Position(center.x, center.y), null, Math.max(1, radius)));
     }
 
     @Override
     public void OnShockwave(int forwardDirection) {
+        GameAudio.PlayShockwave();
         AddVisualEffect(new VisualEffect(EffectType.SHOCKWAVE,
                 null, null, 1, forwardDirection));
     }
 
     @Override
     public void OnSwap(Position firstPosition, Position secondPosition) {
+        GameAudio.PlayTeleport();
         AddVisualEffect(new VisualEffect(EffectType.SWAP,
                 new Position(firstPosition.x, firstPosition.y),
                 new Position(secondPosition.x, secondPosition.y), 1));
@@ -165,6 +197,7 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
 
     @Override
     public void OnBlackHole(Position center) {
+        GameAudio.PlayBlackHole();
         AddVisualEffect(new VisualEffect(EffectType.BLACK_HOLE,
                 new Position(center.x, center.y), null, 1));
     }

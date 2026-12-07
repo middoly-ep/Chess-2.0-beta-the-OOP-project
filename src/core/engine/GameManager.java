@@ -2,6 +2,7 @@ package core.engine;
 
 import java.util.List;
 
+import core.audio.GameAudio;
 import core.enums.GameState;
 import core.interfaces.IGameOverListener;
 import core.pieces.BasePiece;
@@ -171,6 +172,7 @@ public class GameManager implements IGameOverListener {
 			board.SetChosenPiece(piece);
 		}
 		else {
+			board.NotifySwap(chosenPiece.GetPosition(), position);
 			this.board.SwapPiece(chosenPiece.GetPosition(), position);
 			board.SetChosenPiece(null);
 			blackAvailableSwaps--;
@@ -223,6 +225,8 @@ public class GameManager implements IGameOverListener {
 	@Override
 	public void OnGameOver(boolean winner) {
 		this.ChangeState(GameState.GAME_OVER);
+		GameAudio.StopMusic();
+		GameAudio.PlayGameEnd();
 		this.boardPanel.ShowGameOverScreen(winner);
 	}
 }	

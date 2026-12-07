@@ -121,6 +121,36 @@ public final class BoardManager {
 		}
 	}
 
+	public void NotifyMove(Position origin, Position target) {
+		if (effectListener != null) {
+			effectListener.OnMove(origin, target);
+		}
+	}
+
+	public void NotifyCapture(Position target) {
+		if (effectListener != null) {
+			effectListener.OnCapture(target);
+		}
+	}
+
+	public void NotifyOrbFusion(Position target) {
+		if (effectListener != null) {
+			effectListener.OnOrbFusion(target);
+		}
+	}
+
+	public void NotifyEaterFeed(Position position) {
+		if (effectListener != null) {
+			effectListener.OnEaterFeed(position);
+		}
+	}
+
+	public void NotifyConsumable(Position position) {
+		if (effectListener != null) {
+			effectListener.OnConsumable(position);
+		}
+	}
+
 	public void NotifyExplosion(Position center, int radius) {
 		NotifyExplosion(center, radius, 1.0);
 	}

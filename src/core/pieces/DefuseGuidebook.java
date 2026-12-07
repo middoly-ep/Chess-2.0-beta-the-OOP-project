@@ -15,6 +15,7 @@ public class DefuseGuidebook extends BasePiece implements IFusable{
 	@Override
 	public void OnFusion(BasePiece consumer, BoardManager board) {
 		consumer.AddBuff(BuffType.DEFUSE);
+		board.NotifyConsumable(this.position);
 	}
 	
 	@Override

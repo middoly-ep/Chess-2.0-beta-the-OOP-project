@@ -28,6 +28,8 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
+import core.audio.GameAudio;
+
 public final class StartScreenPanel extends JPanel {
     private static final long serialVersionUID = 1L;
     private static final String[] ORBIT_SPRITES = {
@@ -382,11 +384,13 @@ public final class StartScreenPanel extends JPanel {
     public void addNotify() {
         super.addNotify();
         animationTimer.start();
+        GameAudio.PlayMainMenuMusic();
     }
 
     @Override
     public void removeNotify() {
         animationTimer.stop();
+        GameAudio.StopMusic();
         super.removeNotify();
     }
 

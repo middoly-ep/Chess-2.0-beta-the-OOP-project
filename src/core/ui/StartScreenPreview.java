@@ -16,6 +16,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.UIManager;
 
+import core.audio.GameAudio;
 import core.engine.GameManager;
 import core.engine.InputHandler;
 import core.engine.PiecePoolManager;
@@ -77,6 +78,7 @@ public final class StartScreenPreview {
             }
 
             menuFrame.setVisible(false);
+            GameAudio.StopMusic();
 
             final JFrame frame = new JFrame("Chess 2.0 - Game");
             frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -92,6 +94,8 @@ public final class StartScreenPreview {
 
         private void installGame(final JFrame frame) {
             GameManager gameManager = new GameManager(new PiecePoolManager());
+            GameAudio.PlayStartGame();
+            GameAudio.PlayInGameMusic();
             final BoardPanel boardPanel = gameManager.GetBoardPanel();
             boardPanel.addMouseListener(new InputHandler(gameManager));
             boardPanel.SetGameOverActions(new Runnable() {
@@ -154,6 +158,7 @@ public final class StartScreenPreview {
             }
 
             menuFrame.setVisible(false);
+            GameAudio.StopMusic();
 
             final JFrame frame = new JFrame("Chess 2.0 - Rulebook");
             frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -180,6 +185,7 @@ public final class StartScreenPreview {
                     if (menuFrame != null && menuFrame.isDisplayable()) {
                         menuFrame.setVisible(true);
                         menuFrame.toFront();
+                        GameAudio.PlayMainMenuMusic();
                     }
                 }
             });

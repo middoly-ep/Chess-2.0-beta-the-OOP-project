@@ -28,6 +28,7 @@ public class KingEnchanter extends BasePiece implements IActivatable {
 		if (king != null) {
 			king.Heal(1);
 		}
+		board.NotifyConsumable(this.position);
 		board.RemovePiece(this.position);
 		return true;
 	}

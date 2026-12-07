@@ -3,6 +3,7 @@ package core.engine;
 import core.enums.BuffType;
 import core.kings.King;
 import core.pieces.BasePiece;
+import core.pieces.Eater;
 import core.pieces.Mirror;
 import core.utils.Position;
 
@@ -58,9 +59,13 @@ public final class CaptureResolver {
 				} else {
 					this.lastCapturedBlackPiece = target;
 				}
+				board.NotifyCapture(position);
 			}
 
 			BasePiece attacker = piece.OnCapture(pristineTarget);
+			if (IsEater(piece) && !(target instanceof King)) {
+				board.NotifyEaterFeed(piece.GetPosition());
+			}
 			board.RemovePiece(position);
 
 			if (attacker != null && !isShooting) {
@@ -84,6 +89,16 @@ public final class CaptureResolver {
 			return true;
 		}
 
+		return false;
+	}
+
+	private boolean IsEater(BasePiece piece) {
+		if (piece instanceof Eater) {
+			return true;
+		}
+		if (piece instanceof Mirror) {
+			return ((Mirror) piece).CloneMirroredPiece() instanceof Eater;
+		}
 		return false;
 	}
 }

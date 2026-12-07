@@ -100,6 +100,7 @@ public class Orb extends BasePiece implements IStepMovable, IFusable, IActivatab
 			board.RemovePiece(this.position);
 			board.RemovePiece(target);
 			board.PlacePiece(target, this);
+			board.NotifyOrbFusion(target);
 			return true;
 		}
 

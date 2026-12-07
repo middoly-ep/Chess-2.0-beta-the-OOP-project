@@ -60,6 +60,7 @@ public final class KingManager {
 	public void RebornKing(Position position) {
 		if (pendingDeadKing != null
 				&& board.GetPieceAtPosition(position) instanceof KingToken) {
+			board.NotifyConsumable(position);
 			pendingDeadKing.SetPosition(position);
 			pendingDeadKing.Heal(1);
 			board.PlacePiece(position, pendingDeadKing);

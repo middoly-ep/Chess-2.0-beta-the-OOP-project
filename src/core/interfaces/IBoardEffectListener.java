@@ -5,6 +5,16 @@ import core.utils.Position;
 public interface IBoardEffectListener {
 	void OnShot(Position origin, Position target);
 	void OnExplosion(Position center, int radius);
+	default void OnMove(Position origin, Position target) {
+	}
+	default void OnCapture(Position target) {
+	}
+	default void OnOrbFusion(Position target) {
+	}
+	default void OnEaterFeed(Position position) {
+	}
+	default void OnConsumable(Position position) {
+	}
 	default void OnExplosion(Position center, int radius, double visualScale) {
 		OnExplosion(center, radius);
 	}
