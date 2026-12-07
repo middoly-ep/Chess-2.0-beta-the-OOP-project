@@ -29,6 +29,7 @@ public class GameManager implements IGameOverListener {
 		this.board = new BoardManager();
 		this.turnActionExecutor = new TurnActionExecutor(this.board);
 		this.boardPanel = new BoardPanel(this.board);
+		this.board.SetEffectListener(this.boardPanel);
 		this.isWhiteTurn = false;
 		this.ChangeState(GameState.INITIALIZING);
 		this.blackAvailableSwaps = 1;

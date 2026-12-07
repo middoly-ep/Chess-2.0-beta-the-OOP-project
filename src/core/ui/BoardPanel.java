@@ -9,24 +9,31 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.RenderingHints;
+import java.awt.geom.Ellipse2D;
+import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
 import javax.imageio.ImageIO;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
+import javax.swing.Timer;
 
 import core.engine.BoardManager;
 import core.enums.BuffType;
 import core.interfaces.IActivatable;
+import core.interfaces.IBoardEffectListener;
 import core.interfaces.IMovable;
 import core.pieces.BasePiece;
 import core.utils.MoveResult;
 import core.utils.Position;
 
-public class BoardPanel extends JPanel {
+public class BoardPanel extends JPanel implements IBoardEffectListener {
     /**
 	 * 
 	 */
@@ -36,6 +43,8 @@ public class BoardPanel extends JPanel {
     private final int COLS = 8;
     
     private Map<String, Image> imageCache = new HashMap<>();
+    private final List<VisualEffect> visualEffects = new ArrayList<>();
+    private final Timer effectTimer;
     private BoardManager board; 
     
     private Boolean winner = null;
@@ -48,6 +57,232 @@ public class BoardPanel extends JPanel {
         this.board = boardManager;
 
         setPreferredSize(new java.awt.Dimension(COLS * TILE_SIZE, ROWS * TILE_SIZE));
+        effectTimer = new Timer(16, event -> UpdateVisualEffects());
+    }
+
+    @Override
+    public void OnShot(Position origin, Position target) {
+        AddVisualEffect(new VisualEffect(EffectType.SHOT,
+                new Position(origin.x, origin.y), new Position(target.x, target.y), 1));
+    }
+
+    @Override
+    public void OnExplosion(Position center, int radius) {
+        AddVisualEffect(new VisualEffect(EffectType.EXPLOSION,
+                new Position(center.x, center.y), null, Math.max(1, radius)));
+    }
+
+    @Override
+    public void OnSummon(Position position) {
+        AddVisualEffect(new VisualEffect(EffectType.SUMMON,
+                new Position(position.x, position.y), null, 1));
+    }
+
+    private void AddVisualEffect(final VisualEffect effect) {
+        Runnable addEffect = new Runnable() {
+            @Override
+            public void run() {
+                visualEffects.add(effect);
+                if (!effectTimer.isRunning()) {
+                    effectTimer.start();
+                }
+                repaint();
+            }
+        };
+
+        if (SwingUtilities.isEventDispatchThread()) {
+            addEffect.run();
+        } else {
+            SwingUtilities.invokeLater(addEffect);
+        }
+    }
+
+    private void UpdateVisualEffects() {
+        long now = System.nanoTime();
+        Iterator<VisualEffect> iterator = visualEffects.iterator();
+        while (iterator.hasNext()) {
+            VisualEffect effect = iterator.next();
+            if (now - effect.startTimeNanos >= effect.durationNanos) {
+                iterator.remove();
+            }
+        }
+
+        if (visualEffects.isEmpty()) {
+            effectTimer.stop();
+        }
+        repaint();
+    }
+
+    private void DrawVisualEffects(Graphics2D g2d) {
+        long now = System.nanoTime();
+        for (VisualEffect effect : visualEffects) {
+            double progress = Math.min(1.0,
+                    (double) (now - effect.startTimeNanos) / effect.durationNanos);
+            Graphics2D effectGraphics = (Graphics2D) g2d.create();
+            effectGraphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON);
+
+            if (effect.type == EffectType.SHOT) {
+                DrawShotEffect(effectGraphics, effect, progress);
+            } else if (effect.type == EffectType.EXPLOSION) {
+                DrawExplosionEffect(effectGraphics, effect, progress);
+            } else {
+                DrawSummonEffect(effectGraphics, effect, progress);
+            }
+            effectGraphics.dispose();
+        }
+    }
+
+    private void DrawShotEffect(Graphics2D g2d, VisualEffect effect, double progress) {
+        double startX = (effect.origin.y + 0.5) * TILE_SIZE;
+        double startY = (effect.origin.x + 0.5) * TILE_SIZE;
+        double targetX = (effect.target.y + 0.5) * TILE_SIZE;
+        double targetY = (effect.target.x + 0.5) * TILE_SIZE;
+        double headX = startX + (targetX - startX) * progress;
+        double headY = startY + (targetY - startY) * progress;
+        float fade = (float) (1.0 - progress * 0.45);
+
+        g2d.setComposite(AlphaComposite.SrcOver.derive(fade * 0.55f));
+        g2d.setColor(new Color(70, 220, 255));
+        g2d.setStroke(new BasicStroke(9.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2d.draw(new Line2D.Double(startX, startY, headX, headY));
+
+        g2d.setComposite(AlphaComposite.SrcOver.derive(fade));
+        g2d.setColor(new Color(235, 255, 255));
+        g2d.setStroke(new BasicStroke(3.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2d.draw(new Line2D.Double(startX, startY, headX, headY));
+        g2d.fill(new Ellipse2D.Double(headX - 7, headY - 7, 14, 14));
+
+        if (progress > 0.65) {
+            double impactProgress = (progress - 0.65) / 0.35;
+            double impactRadius = 8 + impactProgress * 24;
+            g2d.setComposite(AlphaComposite.SrcOver.derive((float) (1.0 - impactProgress)));
+            g2d.setColor(new Color(130, 235, 255));
+            g2d.setStroke(new BasicStroke(3.0f));
+            g2d.draw(new Ellipse2D.Double(targetX - impactRadius, targetY - impactRadius,
+                    impactRadius * 2, impactRadius * 2));
+        }
+    }
+
+    private void DrawExplosionEffect(Graphics2D g2d, VisualEffect effect, double progress) {
+        double centerX = (effect.origin.y + 0.5) * TILE_SIZE;
+        double centerY = (effect.origin.x + 0.5) * TILE_SIZE;
+        double maxRadius = effect.radius * TILE_SIZE * 0.9;
+        double ringRadius = maxRadius * (0.25 + progress * 0.75);
+        double coreRadius = TILE_SIZE * (0.3 - progress * 0.18);
+        float fade = (float) (1.0 - progress);
+
+        g2d.setComposite(AlphaComposite.SrcOver.derive(fade * 0.25f));
+        g2d.setColor(new Color(255, 75, 12));
+        g2d.fill(new Ellipse2D.Double(centerX - ringRadius, centerY - ringRadius,
+                ringRadius * 2, ringRadius * 2));
+
+        g2d.setComposite(AlphaComposite.SrcOver.derive(fade));
+        g2d.setColor(new Color(255, 150, 25));
+        g2d.setStroke(new BasicStroke(5.0f));
+        g2d.draw(new Ellipse2D.Double(centerX - ringRadius, centerY - ringRadius,
+                ringRadius * 2, ringRadius * 2));
+
+        g2d.setComposite(AlphaComposite.SrcOver.derive(fade * 0.8f));
+        g2d.setColor(new Color(255, 75, 20));
+        g2d.fill(new Ellipse2D.Double(centerX - coreRadius, centerY - coreRadius,
+                coreRadius * 2, coreRadius * 2));
+        g2d.setComposite(AlphaComposite.SrcOver.derive(fade));
+        g2d.setColor(new Color(255, 240, 150));
+        double flashRadius = coreRadius * 0.45;
+        g2d.fill(new Ellipse2D.Double(centerX - flashRadius, centerY - flashRadius,
+                flashRadius * 2, flashRadius * 2));
+
+        g2d.setComposite(AlphaComposite.SrcOver.derive(fade * 0.85f));
+        g2d.setColor(new Color(255, 195, 65));
+        g2d.setStroke(new BasicStroke(3.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        for (int ray = 0; ray < 12; ray++) {
+            double angle = Math.PI * 2.0 * ray / 12.0;
+            double innerRadius = coreRadius * 0.8;
+            double outerRadius = ringRadius * (1.15 + (ray % 2) * 0.12);
+            g2d.draw(new Line2D.Double(
+                    centerX + Math.cos(angle) * innerRadius,
+                    centerY + Math.sin(angle) * innerRadius,
+                    centerX + Math.cos(angle) * outerRadius,
+                    centerY + Math.sin(angle) * outerRadius));
+        }
+    }
+
+    private void DrawSummonEffect(Graphics2D g2d, VisualEffect effect, double progress) {
+        double centerX = (effect.origin.y + 0.5) * TILE_SIZE;
+        double centerY = (effect.origin.x + 0.5) * TILE_SIZE;
+        double ringRadius = TILE_SIZE * (0.12 + progress * 0.38);
+        float fade = (float) (1.0 - progress);
+        double rotation = progress * Math.PI * 1.5;
+
+        g2d.setComposite(AlphaComposite.SrcOver.derive(fade * 0.2f));
+        g2d.setColor(new Color(110, 75, 255));
+        g2d.fill(new Ellipse2D.Double(centerX - ringRadius, centerY - ringRadius,
+                ringRadius * 2, ringRadius * 2));
+
+        g2d.setComposite(AlphaComposite.SrcOver.derive(fade));
+        g2d.setColor(new Color(150, 115, 255));
+        g2d.setStroke(new BasicStroke(3.0f));
+        g2d.draw(new Ellipse2D.Double(centerX - ringRadius, centerY - ringRadius,
+                ringRadius * 2, ringRadius * 2));
+
+        double innerRadius = ringRadius * 0.62;
+        g2d.setColor(new Color(120, 235, 255));
+        g2d.setStroke(new BasicStroke(2.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND,
+                10.0f, new float[] { 7.0f, 6.0f }, 0.0f));
+        g2d.draw(new Ellipse2D.Double(centerX - innerRadius, centerY - innerRadius,
+                innerRadius * 2, innerRadius * 2));
+
+        g2d.setStroke(new BasicStroke(2.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        for (int ray = 0; ray < 8; ray++) {
+            double angle = rotation + Math.PI * 2.0 * ray / 8.0;
+            double particleRadius = ringRadius * (0.78 + (ray % 2) * 0.18);
+            double particleX = centerX + Math.cos(angle) * particleRadius;
+            double particleY = centerY + Math.sin(angle) * particleRadius;
+            double particleSize = 3.0 + (ray % 3);
+            g2d.fill(new Ellipse2D.Double(particleX - particleSize,
+                    particleY - particleSize, particleSize * 2, particleSize * 2));
+            g2d.draw(new Line2D.Double(
+                    particleX - Math.cos(angle) * particleSize * 2,
+                    particleY - Math.sin(angle) * particleSize * 2,
+                    particleX + Math.cos(angle) * particleSize * 2,
+                    particleY + Math.sin(angle) * particleSize * 2));
+        }
+
+        double flashRadius = TILE_SIZE * 0.28 * (1.0 - progress * 0.7);
+        g2d.setComposite(AlphaComposite.SrcOver.derive(fade * 0.65f));
+        g2d.setColor(new Color(220, 250, 255));
+        g2d.fill(new Ellipse2D.Double(centerX - flashRadius, centerY - flashRadius,
+                flashRadius * 2, flashRadius * 2));
+    }
+
+    private enum EffectType {
+        SHOT,
+        EXPLOSION,
+        SUMMON
+    }
+
+    private static final class VisualEffect {
+        private final EffectType type;
+        private final Position origin;
+        private final Position target;
+        private final int radius;
+        private final long startTimeNanos = System.nanoTime();
+        private final long durationNanos;
+
+        private VisualEffect(EffectType type, Position origin, Position target, int radius) {
+            this.type = type;
+            this.origin = origin;
+            this.target = target;
+            this.radius = radius;
+            if (type == EffectType.SHOT) {
+                this.durationNanos = 260_000_000L;
+            } else if (type == EffectType.EXPLOSION) {
+                this.durationNanos = 620_000_000L;
+            } else {
+                this.durationNanos = 760_000_000L;
+            }
+        }
     }
 
     private Image GetCachedImage(String fileName) {
@@ -330,6 +565,7 @@ public class BoardPanel extends JPanel {
         this.DrawSelectedPiece(g2d);
         this.DrawMoves(g2d);
         this.DrawActivation(g2d);
+        this.DrawVisualEffects(g2d);
         
     }
 }

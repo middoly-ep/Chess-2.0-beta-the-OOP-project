@@ -42,6 +42,7 @@ public class SummonerKing extends King implements IActivatable {
 		PieceType chosenType = piecePool.RollPiece(this.isWhite);
 		BasePiece chosenPiece = Factory.MakePiece(chosenType, position, this.isWhite, piecePool);
 		board.PlacePiece(position, chosenPiece);
+		board.NotifySummon(position);
 		
 		if (chosenPiece instanceof Pawn) {
 			((Pawn) chosenPiece).CheckPromotion(board);

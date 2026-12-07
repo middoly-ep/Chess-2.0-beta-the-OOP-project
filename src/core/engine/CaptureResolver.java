@@ -4,6 +4,7 @@ import core.enums.BuffType;
 import core.interfaces.IShootable;
 import core.kings.King;
 import core.pieces.BasePiece;
+import core.pieces.Cannon;
 import core.pieces.Mirror;
 import core.utils.Position;
 
@@ -45,6 +46,9 @@ public final class CaptureResolver {
 
 		BasePiece target = board.GetPieceAtPosition(position);
 		if (target == null) return false;
+		if (attackerCanShoot && piece != null && (isShooting || piece instanceof Cannon)) {
+			board.NotifyShot(piece.GetPosition(), position);
+		}
 
 		BasePiece pristineTarget = target.Clone();
 

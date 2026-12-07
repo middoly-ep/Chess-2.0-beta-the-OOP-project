@@ -29,6 +29,7 @@ public class WallKing extends King implements IActivatable {
 	public boolean OnActivate(BoardManager board, Position position) {
 		if (activationLeft <= 0) return true;
 		board.PlacePiece(position, new Wall(position, this.isWhite));
+		board.NotifySummon(position);
 		activationLeft--;
 		
 		return true;

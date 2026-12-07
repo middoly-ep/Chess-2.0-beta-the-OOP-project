@@ -3,6 +3,7 @@ package core.engine;
 import java.util.ArrayList;
 import java.util.List;
 
+import core.interfaces.IBoardEffectListener;
 import core.interfaces.IGameOverListener;
 import core.kings.King;
 import core.pieces.BasePiece;
@@ -14,6 +15,7 @@ public final class BoardManager {
 	private final KingManager kingManager;
 	private final CaptureResolver captureResolver;
 	private final BoardSpecialEffectResolver specialEffectResolver;
+	private IBoardEffectListener effectListener;
 
 	public BoardManager() {
 		this.kingManager = new KingManager(this);
@@ -107,6 +109,28 @@ public final class BoardManager {
 	
 	public boolean AttackPiece(Position position, BasePiece piece, boolean isShooting) {
 		return captureResolver.AttackPiece(position, piece, isShooting);
+	}
+
+	public void SetEffectListener(IBoardEffectListener listener) {
+		this.effectListener = listener;
+	}
+
+	public void NotifyShot(Position origin, Position target) {
+		if (effectListener != null) {
+			effectListener.OnShot(origin, target);
+		}
+	}
+
+	public void NotifyExplosion(Position center, int radius) {
+		if (effectListener != null) {
+			effectListener.OnExplosion(center, radius);
+		}
+	}
+
+	public void NotifySummon(Position position) {
+		if (effectListener != null) {
+			effectListener.OnSummon(position);
+		}
 	}
 	
 	public boolean IsKingPendingDeath() {

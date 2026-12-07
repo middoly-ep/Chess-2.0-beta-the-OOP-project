@@ -37,6 +37,7 @@ public class PawnKing extends King implements IActivatable {
 		
 		if (summonableRow(position.x)) {
 			board.PlacePiece(position, new Pawn(position, this.isWhite));
+			board.NotifySummon(position);
 			activationLeft--;
 		}
 		
