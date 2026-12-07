@@ -46,11 +46,17 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
     private final List<VisualEffect> visualEffects = new ArrayList<>();
     private final Timer effectTimer;
     private BoardManager board; 
+    private boolean blackInitialSwapMode;
     
     private Boolean winner = null;
 
     public int GetTileSize() {
     	return this.TILE_SIZE;
+    }
+
+    public void SetBlackInitialSwapMode(boolean enabled) {
+        this.blackInitialSwapMode = enabled;
+        repaint();
     }
     
     public BoardPanel(BoardManager boardManager) {
@@ -501,36 +507,38 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
     }
 
     private void DrawMoves(Graphics2D g2d) {
-    	MoveResult currentValidMoves = null;
-    	
     	BasePiece chosenPiece = board.GetChosenPiece();
-    	
-    	if (chosenPiece != null && chosenPiece instanceof IMovable) {
-			currentValidMoves = ((IMovable) chosenPiece).GetReachableSquares(board);
-    	}
-    	
-    	if (currentValidMoves != null) {
+        if (chosenPiece == null) return;
 
-            g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            
-            int dotSize = TILE_SIZE / 3;
-            int offset = (TILE_SIZE - dotSize) / 2; 
+        g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        int dotSize = TILE_SIZE / 3;
+        int offset = (TILE_SIZE - dotSize) / 2;
 
-            //Reachable Square green color
-            g2d.setColor(new Color(0, 255, 0, 150)); 
-            for (Position pos : currentValidMoves.reachableSquares) {
-                int drawX = pos.y * TILE_SIZE + offset; 
-                int drawY = pos.x * TILE_SIZE + offset;
-                g2d.fillOval(drawX, drawY, dotSize, dotSize);
+        g2d.setColor(new Color(0, 255, 0, 150));
+        if (blackInitialSwapMode) {
+            for (Position position : board.GetAllyPositions(false)) {
+                if (!position.equals(chosenPiece.GetPosition())) {
+                    DrawMoveMarker(g2d, position, dotSize, offset);
+                }
             }
+            return;
+        }
 
-            //Capturable Square green color
-            for (Position pos : currentValidMoves.capturableSquares) {
-                int drawX = pos.y * TILE_SIZE + offset; 
-                int drawY = pos.x * TILE_SIZE + offset;
-                g2d.fillOval(drawX, drawY, dotSize, dotSize);
+        if (chosenPiece instanceof IMovable) {
+            MoveResult currentValidMoves = ((IMovable) chosenPiece).GetReachableSquares(board);
+            for (Position position : currentValidMoves.reachableSquares) {
+                DrawMoveMarker(g2d, position, dotSize, offset);
+            }
+            for (Position position : currentValidMoves.capturableSquares) {
+                DrawMoveMarker(g2d, position, dotSize, offset);
             }
         }
+    }
+
+    private void DrawMoveMarker(Graphics2D g2d, Position position, int dotSize, int offset) {
+        int drawX = position.y * TILE_SIZE + offset;
+        int drawY = position.x * TILE_SIZE + offset;
+        g2d.fillOval(drawX, drawY, dotSize, dotSize);
     }
     
     private void DrawActivation(Graphics2D g2d) {
