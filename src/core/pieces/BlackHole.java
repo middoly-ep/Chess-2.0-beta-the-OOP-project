@@ -14,6 +14,7 @@ public class BlackHole extends BasePiece implements IFusable {
 
 	@Override
 	public void OnFusion(BasePiece consumer, BoardManager board) {
+		board.NotifyBlackHole(this.position);
 		int cnt = 0;
 		
 		for (Position pos : MoveDictionary.EIGHT_DIRECTIONS) {

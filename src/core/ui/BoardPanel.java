@@ -8,10 +8,16 @@ import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Image;
+import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
+import java.awt.image.BufferedImage;
+import java.awt.image.ConvolveOp;
+import java.awt.image.Kernel;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -47,8 +53,12 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
     private final Timer effectTimer;
     private BoardManager board; 
     private boolean blackInitialSwapMode;
+    private boolean choosingTokenMode;
     
     private Boolean winner = null;
+    private BufferedImage frozenBlurredBoard;
+    private Runnable replayAction;
+    private Runnable closeAction;
 
     public int GetTileSize() {
     	return this.TILE_SIZE;
@@ -58,12 +68,45 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
         this.blackInitialSwapMode = enabled;
         repaint();
     }
+
+    public void SetChoosingTokenMode(boolean enabled) {
+        this.choosingTokenMode = enabled;
+        repaint();
+    }
+
+    public void SetGameOverActions(Runnable replayAction, Runnable closeAction) {
+        this.replayAction = replayAction;
+        this.closeAction = closeAction;
+    }
     
     public BoardPanel(BoardManager boardManager) {
         this.board = boardManager;
 
         setPreferredSize(new java.awt.Dimension(COLS * TILE_SIZE, ROWS * TILE_SIZE));
         effectTimer = new Timer(16, event -> UpdateVisualEffects());
+        addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent event) {
+                HandleGameOverClick(event);
+            }
+        });
+    }
+
+    private void HandleGameOverClick(MouseEvent event) {
+        if (winner == null) {
+            return;
+        }
+
+        if (GetGameOverCloseBounds().contains(event.getPoint())) {
+            if (closeAction != null) {
+                closeAction.run();
+            }
+            return;
+        }
+
+        if (GetGameOverReplayBounds().contains(event.getPoint()) && replayAction != null) {
+            replayAction.run();
+        }
     }
 
     @Override
@@ -74,8 +117,13 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
 
     @Override
     public void OnExplosion(Position center, int radius) {
+        OnExplosion(center, radius, 1.0);
+    }
+
+    @Override
+    public void OnExplosion(Position center, int radius, double visualScale) {
         AddVisualEffect(new VisualEffect(EffectType.EXPLOSION,
-                new Position(center.x, center.y), null, Math.max(1, radius)));
+                new Position(center.x, center.y), null, Math.max(1, radius), visualScale));
     }
 
     @Override
@@ -113,6 +161,12 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
         AddVisualEffect(new VisualEffect(EffectType.SWAP,
                 new Position(firstPosition.x, firstPosition.y),
                 new Position(secondPosition.x, secondPosition.y), 1));
+    }
+
+    @Override
+    public void OnBlackHole(Position center) {
+        AddVisualEffect(new VisualEffect(EffectType.BLACK_HOLE,
+                new Position(center.x, center.y), null, 1));
     }
 
     private void AddVisualEffect(final VisualEffect effect) {
@@ -173,6 +227,8 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
                 DrawShockwaveEffect(effectGraphics, effect, progress);
             } else if (effect.type == EffectType.SWAP) {
                 DrawSwapEffect(effectGraphics, effect, progress);
+            } else if (effect.type == EffectType.BLACK_HOLE) {
+                DrawBlackHoleEffect(effectGraphics, effect, progress);
             } else {
                 DrawSlashEffect(effectGraphics, effect, progress);
             }
@@ -214,6 +270,9 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
     private void DrawExplosionEffect(Graphics2D g2d, VisualEffect effect, double progress) {
         double centerX = (effect.origin.y + 0.5) * TILE_SIZE;
         double centerY = (effect.origin.x + 0.5) * TILE_SIZE;
+        g2d.translate(centerX, centerY);
+        g2d.scale(effect.visualScale, effect.visualScale);
+        g2d.translate(-centerX, -centerY);
         double maxRadius = effect.radius * TILE_SIZE * 0.9;
         double ringRadius = maxRadius * (0.25 + progress * 0.75);
         double coreRadius = TILE_SIZE * (0.3 - progress * 0.18);
@@ -253,6 +312,72 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
                     centerX + Math.cos(angle) * outerRadius,
                     centerY + Math.sin(angle) * outerRadius));
         }
+    }
+
+    private void DrawBlackHoleEffect(Graphics2D g2d, VisualEffect effect, double progress) {
+        double centerX = (effect.origin.y + 0.5) * TILE_SIZE;
+        double centerY = (effect.origin.x + 0.5) * TILE_SIZE;
+        double outerRadius = TILE_SIZE * 0.62;
+        double coreRadius = TILE_SIZE * (0.1 + progress * 0.13);
+        float fade = (float) (1.0 - progress);
+        double rotation = progress * Math.PI * 4.0;
+
+        g2d.setComposite(AlphaComposite.SrcOver.derive(fade * 0.32f));
+        g2d.setColor(new Color(36, 16, 68));
+        g2d.fill(new Ellipse2D.Double(centerX - outerRadius, centerY - outerRadius,
+                outerRadius * 2, outerRadius * 2));
+
+        g2d.setComposite(AlphaComposite.SrcOver.derive(fade * 0.8f));
+        for (int arm = 0; arm < 3; arm++) {
+            Path2D.Double spiral = new Path2D.Double();
+            double armOffset = Math.PI * 2.0 * arm / 3.0 + rotation;
+            int steps = 48;
+            for (int step = 0; step <= steps; step++) {
+                double progressAlongSpiral = (double) step / steps;
+                double angle = armOffset + progressAlongSpiral * Math.PI * 2.2;
+                double radius = outerRadius * (0.94 - progressAlongSpiral * 0.78);
+                double x = centerX + Math.cos(angle) * radius;
+                double y = centerY + Math.sin(angle) * radius;
+                if (step == 0) {
+                    spiral.moveTo(x, y);
+                } else {
+                    spiral.lineTo(x, y);
+                }
+            }
+            g2d.setColor(arm == 1
+                    ? new Color(160, 130, 220)
+                    : new Color(95, 75, 145));
+            g2d.setStroke(new BasicStroke(3.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g2d.draw(spiral);
+        }
+
+        for (int particle = 0; particle < 12; particle++) {
+            double particleProgress = Math.min(1.0, progress * 1.25);
+            double angle = Math.PI * 2.0 * particle / 12.0
+                    + rotation * (particle % 2 == 0 ? 1.0 : -1.0);
+            double radius = outerRadius * (1.0 - particleProgress);
+            double x = centerX + Math.cos(angle) * radius;
+            double y = centerY + Math.sin(angle) * radius;
+            double particleSize = 2.0 + (particle % 3);
+
+            g2d.setComposite(AlphaComposite.SrcOver.derive(fade * 0.3f));
+            g2d.setColor(Color.WHITE);
+            g2d.fill(new Ellipse2D.Double(x - particleSize * 2.2, y - particleSize * 2.2,
+                    particleSize * 4.4, particleSize * 4.4));
+            g2d.setComposite(AlphaComposite.SrcOver.derive(fade));
+            g2d.fill(new Ellipse2D.Double(x - particleSize, y - particleSize,
+                    particleSize * 2, particleSize * 2));
+        }
+
+        g2d.setComposite(AlphaComposite.SrcOver.derive(fade * 0.9f));
+        g2d.setColor(new Color(10, 7, 18));
+        g2d.fill(new Ellipse2D.Double(centerX - coreRadius, centerY - coreRadius,
+                coreRadius * 2, coreRadius * 2));
+        g2d.setColor(new Color(190, 170, 235));
+        g2d.setStroke(new BasicStroke(2.0f));
+        double rimRadius = coreRadius * 1.18;
+        g2d.draw(new Ellipse2D.Double(centerX - rimRadius, centerY - rimRadius,
+                rimRadius * 2, rimRadius * 2));
     }
 
     private void DrawSummonEffect(Graphics2D g2d, VisualEffect effect, double progress) {
@@ -552,7 +677,8 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
         SACRIFICE,
         NUKE,
         SHOCKWAVE,
-        SWAP
+        SWAP,
+        BLACK_HOLE
     }
 
     private static final class VisualEffect {
@@ -561,20 +687,32 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
         private final Position target;
         private final int radius;
         private final int forwardDirection;
+        private final double visualScale;
         private final long startTimeNanos = System.nanoTime();
         private final long durationNanos;
 
         private VisualEffect(EffectType type, Position origin, Position target, int radius) {
-            this(type, origin, target, radius, 0);
+            this(type, origin, target, radius, 0, 1.0);
+        }
+
+        private VisualEffect(EffectType type, Position origin, Position target, int radius,
+                double visualScale) {
+            this(type, origin, target, radius, 0, visualScale);
         }
 
         private VisualEffect(EffectType type, Position origin, Position target, int radius,
                 int forwardDirection) {
+            this(type, origin, target, radius, forwardDirection, 1.0);
+        }
+
+        private VisualEffect(EffectType type, Position origin, Position target, int radius,
+                int forwardDirection, double visualScale) {
             this.type = type;
             this.origin = origin;
             this.target = target;
             this.radius = radius;
             this.forwardDirection = forwardDirection;
+            this.visualScale = visualScale;
             if (type == EffectType.SHOT) {
                 this.durationNanos = 260_000_000L;
             } else if (type == EffectType.EXPLOSION) {
@@ -589,6 +727,8 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
                 this.durationNanos = 900_000_000L;
             } else if (type == EffectType.SWAP) {
                 this.durationNanos = 800_000_000L;
+            } else if (type == EffectType.BLACK_HOLE) {
+                this.durationNanos = 1_000_000_000L;
             } else {
                 this.durationNanos = 760_000_000L;
             }
@@ -743,6 +883,17 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
     }
 
     private void DrawMoves(Graphics2D g2d) {
+        if (choosingTokenMode) {
+            g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            int dotSize = TILE_SIZE / 3;
+            int offset = (TILE_SIZE - dotSize) / 2;
+            g2d.setColor(new Color(0, 255, 0, 150));
+            for (Position position : board.GetTokenPositions()) {
+                DrawMoveMarker(g2d, position, dotSize, offset);
+            }
+            return;
+        }
+
     	BasePiece chosenPiece = board.GetChosenPiece();
         if (chosenPiece == null) return;
 
@@ -819,47 +970,141 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
     }
     
     public void ShowGameOverScreen(boolean isWhiteWinner) {
+        this.frozenBlurredBoard = CaptureBlurredBoard();
         this.winner = isWhiteWinner;
         this.repaint(); 
     }
     
-    private void DrawGameOver(Graphics2D g2d) {
+    private BufferedImage CaptureBlurredBoard() {
+        int width = Math.max(COLS * TILE_SIZE, getWidth());
+        int height = Math.max(ROWS * TILE_SIZE, getHeight());
+        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D graphics = image.createGraphics();
+        graphics.setColor(getBackground());
+        graphics.fillRect(0, 0, width, height);
+        DrawBoard(graphics);
+        DrawSelectedPiece(graphics);
+        DrawMoves(graphics);
+        if (!blackInitialSwapMode) {
+            DrawActivation(graphics);
+        }
+        DrawVisualEffects(graphics);
+        graphics.dispose();
 
-        g2d.setColor(new Color(0, 0, 0, 150));
+        return BlurBoardImage(image);
+    }
+
+    private BufferedImage BlurBoardImage(BufferedImage source) {
+        int kernelSize = 9;
+        float sigma = 2.2f;
+        float[] weights = new float[kernelSize * kernelSize];
+        float totalWeight = 0.0f;
+        int radius = kernelSize / 2;
+        for (int y = -radius; y <= radius; y++) {
+            for (int x = -radius; x <= radius; x++) {
+                float weight = (float) Math.exp(-(x * x + y * y) / (2.0f * sigma * sigma));
+                weights[(y + radius) * kernelSize + x + radius] = weight;
+                totalWeight += weight;
+            }
+        }
+        for (int index = 0; index < weights.length; index++) {
+            weights[index] /= totalWeight;
+        }
+
+        Kernel kernel = new Kernel(kernelSize, kernelSize, weights);
+        ConvolveOp blur = new ConvolveOp(kernel, ConvolveOp.EDGE_NO_OP, null);
+        BufferedImage blurred = new BufferedImage(
+                source.getWidth(), source.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        blur.filter(source, blurred);
+        BufferedImage softened = new BufferedImage(
+                source.getWidth(), source.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        blur.filter(blurred, softened);
+        return softened;
+    }
+
+    private Rectangle GetGameOverCardBounds() {
+        int cardWidth = Math.min(480, Math.max(320, getWidth() - 40));
+        int cardHeight = 300;
+        return new Rectangle(
+                (getWidth() - cardWidth) / 2,
+                (getHeight() - cardHeight) / 2,
+                cardWidth,
+                cardHeight);
+    }
+
+    private Rectangle GetGameOverCloseBounds() {
+        Rectangle card = GetGameOverCardBounds();
+        return new Rectangle(card.x + card.width - 56, card.y + 18, 38, 38);
+    }
+
+    private Rectangle GetGameOverReplayBounds() {
+        Rectangle card = GetGameOverCardBounds();
+        int buttonWidth = Math.min(320, card.width - 64);
+        return new Rectangle(
+                card.x + (card.width - buttonWidth) / 2,
+                card.y + 204,
+                buttonWidth,
+                54);
+    }
+
+    private void DrawGameOver(Graphics2D g2d) {
+        if (frozenBlurredBoard != null) {
+            g2d.drawImage(frozenBlurredBoard, 0, 0, getWidth(), getHeight(), null);
+        } else {
+            g2d.setColor(new Color(35, 38, 46));
+            g2d.fillRect(0, 0, getWidth(), getHeight());
+        }
+        g2d.setColor(new Color(6, 8, 14, 105));
         g2d.fillRect(0, 0, getWidth(), getHeight());
 
         g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
-        String titleText = "Game Over";
-        Color titleColor = new Color(255, 215, 0); // Vàng Gold
-        Font titleFont = new Font("Lucida Handwriting", Font.BOLD, 68);
-        g2d.setFont(titleFont);
-        
-        FontMetrics fmTitle = g2d.getFontMetrics();
-        int titleX = (getWidth() - fmTitle.stringWidth(titleText)) / 2;
-        int titleY = getHeight() / 2 - 30;
+        Rectangle card = GetGameOverCardBounds();
+        g2d.setColor(new Color(22, 25, 34, 235));
+        g2d.fillRoundRect(card.x, card.y, card.width, card.height, 26, 26);
+        g2d.setColor(new Color(225, 190, 110, 210));
+        g2d.setStroke(new BasicStroke(2.0f));
+        g2d.drawRoundRect(card.x, card.y, card.width, card.height, 26, 26);
 
-        g2d.setColor(Color.BLACK);
-        g2d.drawString(titleText, titleX + 4, titleY + 4);
-        g2d.setColor(titleColor);
+        String titleText = "GAME OVER";
+        g2d.setFont(new Font("Segoe UI", Font.BOLD, 40));
+        FontMetrics fmTitle = g2d.getFontMetrics();
+        int titleX = card.x + (card.width - fmTitle.stringWidth(titleText)) / 2;
+        int titleY = card.y + 82;
+        g2d.setColor(new Color(255, 222, 150));
         g2d.drawString(titleText, titleX, titleY);
 
-        String subText = this.winner ? "Team A win" : "Team B win";
-
-        Color subColor = this.winner ? new Color(50, 255, 50) : new Color(50, 200, 255);
-        
-        Font subFont = new Font("Arial", Font.BOLD, 40);
-        g2d.setFont(subFont);
-        
+        String subText = this.winner ? "Team A chiến thắng" : "Team B chiến thắng";
+        g2d.setFont(new Font("Segoe UI", Font.BOLD, 24));
         FontMetrics fmSub = g2d.getFontMetrics();
-        int subX = (getWidth() - fmSub.stringWidth(subText)) / 2;
-        int subY = titleY + 60;
+        int subX = card.x + (card.width - fmSub.stringWidth(subText)) / 2;
+        g2d.setColor(Color.WHITE);
+        g2d.drawString(subText, subX, card.y + 132);
 
-        g2d.setColor(Color.BLACK);
-        g2d.drawString(subText, subX + 3, subY + 3);
-        g2d.setColor(subColor);
-        g2d.drawString(subText, subX, subY);
+        Rectangle replay = GetGameOverReplayBounds();
+        g2d.setColor(new Color(47, 133, 92));
+        g2d.fillRoundRect(replay.x, replay.y, replay.width, replay.height, 14, 14);
+        g2d.setColor(new Color(117, 223, 165));
+        g2d.drawRoundRect(replay.x, replay.y, replay.width, replay.height, 14, 14);
+        String replayText = "Chơi lại";
+        g2d.setFont(new Font("Segoe UI", Font.BOLD, 22));
+        FontMetrics fmReplay = g2d.getFontMetrics();
+        g2d.setColor(Color.WHITE);
+        g2d.drawString(replayText,
+                replay.x + (replay.width - fmReplay.stringWidth(replayText)) / 2,
+                replay.y + 35);
+
+        Rectangle close = GetGameOverCloseBounds();
+        g2d.setColor(new Color(190, 48, 48));
+        g2d.fillRoundRect(close.x, close.y, close.width, close.height, 9, 9);
+        g2d.setColor(Color.WHITE);
+        g2d.setStroke(new BasicStroke(3.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        int inset = 12;
+        g2d.drawLine(close.x + inset, close.y + inset,
+                close.x + close.width - inset, close.y + close.height - inset);
+        g2d.drawLine(close.x + close.width - inset, close.y + inset,
+                close.x + inset, close.y + close.height - inset);
     }
     
     @Override
@@ -876,7 +1121,9 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
         
         this.DrawSelectedPiece(g2d);
         this.DrawMoves(g2d);
-        this.DrawActivation(g2d);
+        if (!blackInitialSwapMode) {
+            this.DrawActivation(g2d);
+        }
         this.DrawVisualEffects(g2d);
         
     }

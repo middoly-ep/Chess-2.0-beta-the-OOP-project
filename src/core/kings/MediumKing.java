@@ -40,6 +40,7 @@ public class MediumKing extends King implements IActivatable {
 		BasePiece piece = board.GetLastCapturedPiece(this.isWhite);
 		piece.Heal(1);
 		board.PlacePiece(position, piece);
+		board.NotifySummon(position);
 		board.ClearLastCapturedPiece(this.isWhite);
 		activationLeft--;
 		

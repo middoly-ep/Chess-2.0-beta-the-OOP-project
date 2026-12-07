@@ -14,13 +14,11 @@ import javax.swing.BorderFactory;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
 import core.engine.GameManager;
 import core.engine.InputHandler;
 import core.engine.PiecePoolManager;
-import core.interfaces.IGameOverListener;
 
 public final class StartScreenPreview {
     private StartScreenPreview() {
@@ -80,35 +78,41 @@ public final class StartScreenPreview {
 
             menuFrame.setVisible(false);
 
-            PiecePoolManager piecePoolManager = new PiecePoolManager();
-            final GameManager gameManager = new GameManager(piecePoolManager);
-            BoardPanel boardPanel = gameManager.GetBoardPanel();
-            boardPanel.addMouseListener(new InputHandler(gameManager));
-
             final JFrame frame = new JFrame("Chess 2.0 - Game");
             frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
             frame.setResizable(false);
-            frame.setContentPane(createGameScreen(boardPanel));
             addMenuRestoreListener(frame);
             gameFrame = frame;
 
-            gameManager.GetBoard().AddGameOverListener(new IGameOverListener() {
-                @Override
-                public void OnGameOver(boolean winner) {
-                    SwingUtilities.invokeLater(new Runnable() {
-                        @Override
-                        public void run() {
-                            if (gameFrame == frame && frame.isDisplayable()) {
-                                frame.dispose();
-                            }
-                        }
-                    });
-                }
-            });
-
+            installGame(frame);
             frame.pack();
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);
+        }
+
+        private void installGame(final JFrame frame) {
+            GameManager gameManager = new GameManager(new PiecePoolManager());
+            final BoardPanel boardPanel = gameManager.GetBoardPanel();
+            boardPanel.addMouseListener(new InputHandler(gameManager));
+            boardPanel.SetGameOverActions(new Runnable() {
+                @Override
+                public void run() {
+                    if (frame.isDisplayable()) {
+                        installGame(frame);
+                        frame.pack();
+                        frame.revalidate();
+                        frame.repaint();
+                    }
+                }
+            }, new Runnable() {
+                @Override
+                public void run() {
+                    if (frame.isDisplayable()) {
+                        frame.dispose();
+                    }
+                }
+            });
+            frame.setContentPane(createGameScreen(boardPanel));
         }
 
         private JPanel createGameScreen(BoardPanel boardPanel) {

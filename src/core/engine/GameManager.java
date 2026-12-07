@@ -211,6 +211,8 @@ public class GameManager implements IGameOverListener {
 		
 		this.boardPanel.SetBlackInitialSwapMode(
 				this.currentState == GameState.BLACK_INITIAL_SWAP);
+		this.boardPanel.SetChoosingTokenMode(
+				this.currentState == GameState.CHOOSING_TOKEN);
 		this.boardPanel.repaint();
 	}
 	

@@ -122,8 +122,12 @@ public final class BoardManager {
 	}
 
 	public void NotifyExplosion(Position center, int radius) {
+		NotifyExplosion(center, radius, 1.0);
+	}
+
+	public void NotifyExplosion(Position center, int radius, double visualScale) {
 		if (effectListener != null) {
-			effectListener.OnExplosion(center, radius);
+			effectListener.OnExplosion(center, radius, visualScale);
 		}
 	}
 
@@ -160,6 +164,12 @@ public final class BoardManager {
 	public void NotifySwap(Position firstPosition, Position secondPosition) {
 		if (effectListener != null) {
 			effectListener.OnSwap(firstPosition, secondPosition);
+		}
+	}
+
+	public void NotifyBlackHole(Position center) {
+		if (effectListener != null) {
+			effectListener.OnBlackHole(center);
 		}
 	}
 	

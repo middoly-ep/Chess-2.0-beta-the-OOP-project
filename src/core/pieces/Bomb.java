@@ -50,7 +50,7 @@ public class Bomb extends BasePiece implements IStepMovable, IActivatable {
             explosionRadius = Math.max(explosionRadius,
                     Math.max(Math.abs(offset.x), Math.abs(offset.y)));
         }
-        board.NotifyExplosion(this.GetPosition(), explosionRadius);
+        board.NotifyExplosion(this.GetPosition(), explosionRadius, GetExplosionVisualScale());
 
         for (Position pos : this.explodePattern) {
             Position nextPosition = new Position(this.GetPosition().x + pos.x, this.GetPosition().y + pos.y);
@@ -62,6 +62,10 @@ public class Bomb extends BasePiece implements IStepMovable, IActivatable {
                 }
             }
         }
+    }
+
+    protected double GetExplosionVisualScale() {
+        return 1.0;
     }
 
     @Override
