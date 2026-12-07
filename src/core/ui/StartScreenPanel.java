@@ -40,7 +40,11 @@ public final class StartScreenPanel extends JPanel {
         "W_BOMB.png",
         "W_STAR.png",
         "W_DEFUSER.png",
-        "W_THREE_HEADED_PAWN.png"
+        "W_THREE_HEADED_PAWN.png",
+        "B_BLACK_HOLE.png",
+        "B_ARCHER_KING.png",
+        "B_EATER.png",
+        "B_SHOCKWAVE_KING.png"
     };
 
     private static final Color[] TILE_COLORS = {
@@ -340,7 +344,7 @@ public final class StartScreenPanel extends JPanel {
         g2.draw(new Ellipse2D.Double(centerX - size * 0.57, centerY - size * 0.57,
                 size * 1.14, size * 1.14));
 
-        drawSprite(g2, "W_KNIGHT.png", centerX, centerY, size, 1.0f);
+        drawSprite(g2, "W_METEOR_KING.png", centerX, centerY, size, 1.0f);
     }
 
     private void drawSprite(Graphics2D g2, String spriteName, int centerX, int centerY,
