@@ -9,13 +9,13 @@ import core.utils.Position;
 
 public final class CaptureResolver {
 	private final BoardManager board;
-	private final KingManager kingManager;
 	private BasePiece lastCapturedBlackPiece;
 	private BasePiece lastCapturedWhitePiece;
+	private long lastCapturedBlackPieceVersion;
+	private long lastCapturedWhitePieceVersion;
 
-	public CaptureResolver(BoardManager board, KingManager kingManager) {
+	public CaptureResolver(BoardManager board) {
 		this.board = board;
-		this.kingManager = kingManager;
 	}
 
 	public BasePiece GetLastCapturedPiece(boolean color) {
@@ -24,6 +24,13 @@ public final class CaptureResolver {
 		} else {
 			return this.lastCapturedBlackPiece;
 		}
+	}
+
+	public long GetLastCapturedPieceVersion(boolean color) {
+		if (color) {
+			return this.lastCapturedWhitePieceVersion;
+		}
+		return this.lastCapturedBlackPieceVersion;
 	}
 
 	public void ClearLastCapturedPiece(boolean color) {
@@ -56,8 +63,10 @@ public final class CaptureResolver {
 			if (!(target instanceof King)) {
 				if (target.GetColor()) {
 					this.lastCapturedWhitePiece = target;
+					this.lastCapturedWhitePieceVersion++;
 				} else {
 					this.lastCapturedBlackPiece = target;
+					this.lastCapturedBlackPieceVersion++;
 				}
 				board.NotifyCapture(position);
 			}
@@ -83,7 +92,7 @@ public final class CaptureResolver {
 			target.OnBeingCaptured(board, piece);
 
 			if (target instanceof King) {
-				kingManager.HandleKingDefeat(target);
+				board.HandleKingDefeat(target);
 			}
 
 			return true;

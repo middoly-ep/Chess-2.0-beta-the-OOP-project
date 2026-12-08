@@ -20,6 +20,7 @@ public class GameManager implements IGameOverListener {
 	private BoardPanel boardPanel;
 	private boolean isSkillLocked;
 	private GameState lastState;
+	private long capturedPieceVersionAtTurnStart;
 	private final PiecePoolManager piecePool;
 	private final TurnActionExecutor turnActionExecutor;
 	
@@ -146,6 +147,11 @@ public class GameManager implements IGameOverListener {
 		for (BasePiece piece : paralyzedPieces) {
 			piece.RemoveBuff(BuffType.PARALYZED);
 		}
+		boolean actionColor = chosenPiece.GetColor();
+		if (board.GetLastCapturedPiece(actionColor) != null
+				&& board.GetLastCapturedPieceVersion(actionColor) == capturedPieceVersionAtTurnStart) {
+			board.ClearLastCapturedPiece(actionColor);
+		}
 		this.ChangeTurn();
 		this.board.SetChosenPiece(null);
 		if (clearSkillLock) {
@@ -178,6 +184,8 @@ public class GameManager implements IGameOverListener {
 		
 		if (piece != null && piece.GetColor() == this.isWhiteTurn) {
 			board.SetChosenPiece(piece);
+			this.capturedPieceVersionAtTurnStart =
+					board.GetLastCapturedPieceVersion(this.isWhiteTurn);
 			this.ChangeState(GameState.SELECTED_PIECE);
 		}
 	}

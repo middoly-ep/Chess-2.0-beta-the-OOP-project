@@ -19,7 +19,7 @@ public final class BoardManager {
 
 	public BoardManager() {
 		this.kingManager = new KingManager(this);
-		this.captureResolver = new CaptureResolver(this, this.kingManager);
+		this.captureResolver = new CaptureResolver(this);
 		this.specialEffectResolver = new BoardSpecialEffectResolver(this);
 	}
 	
@@ -205,6 +205,14 @@ public final class BoardManager {
 	
 	public boolean IsKingPendingDeath() {
 		return kingManager.IsKingPendingDeath();
+	}
+
+	public void HandleKingDefeat(BasePiece king) {
+		kingManager.HandleKingDefeat(king);
+	}
+
+	public long GetLastCapturedPieceVersion(boolean color) {
+		return captureResolver.GetLastCapturedPieceVersion(color);
 	}
 	
 	public void SwapPiece(Position positionA, Position positionB) {

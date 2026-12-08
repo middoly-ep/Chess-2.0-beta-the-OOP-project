@@ -43,6 +43,10 @@ public final class TurnActionExecutor {
 	}
 
 	private ActionResult ExecuteActivation(IActivatable activatablePiece, Position position) {
+		if (((BasePiece) activatablePiece).HasBuff(BuffType.PARALYZED)) {
+			return ActionResult.INVALID_TARGET;
+		}
+
 		if (!activatablePiece.GetValidActivationSquares(board).contains(position)) {
 			return ActionResult.INVALID_TARGET;
 		}
