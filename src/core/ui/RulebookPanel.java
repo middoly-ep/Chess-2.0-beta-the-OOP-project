@@ -110,6 +110,7 @@ public final class RulebookPanel extends JPanel {
         add(createColumns(), BorderLayout.CENTER);
 
         showEmptyDetails();
+        pieceTree.setSelectionRow(0);
     }
 
     @Override
@@ -163,7 +164,7 @@ public final class RulebookPanel extends JPanel {
         title.setFont(UiFonts.font(Font.BOLD, 31));
         title.setForeground(INK);
 
-        JLabel subtitle = new JLabel("Chọn một quân trong cây danh mục để xem luật và kỹ năng.");
+        JLabel subtitle = new JLabel("Chọn hướng dẫn, danh mục hoặc quân cờ để xem thông tin.");
         subtitle.setFont(BODY_FONT);
         subtitle.setForeground(MUTED);
 
@@ -207,7 +208,7 @@ public final class RulebookPanel extends JPanel {
 
         JPanel heading = new JPanel(new BorderLayout());
         heading.setOpaque(false);
-        JLabel label = new JLabel("DANH MỤC QUÂN CỜ");
+        JLabel label = new JLabel("HƯỚNG DẪN & QUÂN CỜ");
         label.setFont(UiFonts.font(Font.BOLD, 13));
         label.setForeground(ACCENT);
         heading.add(label, BorderLayout.WEST);
@@ -236,6 +237,12 @@ public final class RulebookPanel extends JPanel {
     private JTree createPieceTree() {
         DefaultMutableTreeNode root = new DefaultMutableTreeNode(
                 new TreeItem("Rulebook", null, null, "Chọn một danh mục hoặc quân cờ."));
+
+        addGroup(root, "Hướng dẫn chung", null,
+                "Trình tự bắt đầu ván: Chọn ngẫu nhiên 15 quân -> Chọn King -> "
+                + "Đen được đổi chỗ một cặp quân của mình một lần để bắt đầu -> "
+                + "Di chuyển luân phiên.\n\n"
+                + "Quy ước: Mỗi lần kích hoạt kỹ năng chủ động đều tiêu tốn lượt đi.");
 
         DefaultMutableTreeNode classics = addGroup(root, "Classics", "W_PAWN.png",
                 "Các quân cờ cơ bản và những biến thể Empowered.");
@@ -441,7 +448,7 @@ public final class RulebookPanel extends JPanel {
         description.setAlignmentX(Component.CENTER_ALIGNMENT);
         description.setForeground(DETAIL_MUTED);
 
-        JLabel prompt = new JLabel("Mở rộng danh mục bên trái để chọn một quân.");
+        JLabel prompt = new JLabel("Chọn mục bên trái để xem hướng dẫn hoặc mở rộng danh mục.");
         prompt.setFont(BODY_FONT);
         prompt.setForeground(GOLD);
         prompt.setAlignmentX(Component.CENTER_ALIGNMENT);

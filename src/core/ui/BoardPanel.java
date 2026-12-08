@@ -852,7 +852,7 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
         int iconX = tileX;
 
         for (BuffType buff : BuffType.values()) {
-            if (piece.HasBuff(buff)) {
+            if (buff != BuffType.MIRRORED && piece.HasBuff(buff)) {
                 DrawBuffIcon(g2d, buff, iconX, iconY, iconSize);
                 iconX += iconSize;
             }
@@ -874,10 +874,6 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
             spriteName = "INSTAKILL_BUFF.png";
             label = "1K";
             background = new Color(175, 55, 55, 235);
-            break;
-        case MIRRORED:
-            label = "MIR";
-            background = new Color(125, 85, 180, 235);
             break;
         case PARALYZED:
             label = "PAR";
