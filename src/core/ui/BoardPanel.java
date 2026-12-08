@@ -851,20 +851,103 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
         int iconY = tileY + TILE_SIZE - iconSize;
         int iconX = tileX;
 
-        if (piece.HasBuff(BuffType.DEFUSE)) {
-            Image defuseImg = GetCachedImage("DEFUSE_BUFF.png");
-            if (defuseImg != null) {
-                g2d.drawImage(defuseImg, iconX, iconY, iconSize, iconSize, null);
+        for (BuffType buff : BuffType.values()) {
+            if (piece.HasBuff(buff)) {
+                DrawBuffIcon(g2d, buff, iconX, iconY, iconSize);
+                iconX += iconSize;
             }
-            iconX += iconSize;
+        }
+    }
+
+    private void DrawBuffIcon(Graphics2D g2d, BuffType buff, int x, int y, int size) {
+        String spriteName = null;
+        String label = null;
+        Color background = new Color(65, 77, 95, 235);
+
+        switch (buff) {
+        case DEFUSE:
+            spriteName = "DEFUSE_BUFF.png";
+            label = "DEF";
+            background = new Color(55, 150, 100, 235);
+            break;
+        case INSTAKILL:
+            spriteName = "INSTAKILL_BUFF.png";
+            label = "1K";
+            background = new Color(175, 55, 55, 235);
+            break;
+        case MIRRORED:
+            label = "MIR";
+            background = new Color(125, 85, 180, 235);
+            break;
+        case PARALYZED:
+            label = "PAR";
+            background = new Color(205, 135, 35, 235);
+            break;
+        case EXODIA_WIN:
+            label = "EXO";
+            background = new Color(195, 145, 35, 235);
+            break;
+        default:
+            return;
         }
 
-        if (piece.HasBuff(BuffType.INSTAKILL)) {
-            Image skullImg = GetCachedImage("INSTAKILL_BUFF.png");
-            if (skullImg != null) {
-                g2d.drawImage(skullImg, iconX, iconY, iconSize, iconSize, null);
+        Image icon = spriteName == null ? null : GetCachedImage(spriteName);
+        if (icon != null) {
+            g2d.drawImage(icon, x, y, size, size, null);
+            return;
+        }
+
+        g2d.setColor(background);
+        g2d.fillRoundRect(x, y, size, size, Math.max(3, size / 4), Math.max(3, size / 4));
+        if (buff == BuffType.PARALYZED) {
+            g2d.setColor(Color.WHITE);
+            DrawStar(g2d, x + size / 2 - size / 8, y + size / 2 + size / 10,
+                    Math.max(2, size / 4), Math.max(1, size / 9), -Math.PI / 2.0);
+            DrawStar(g2d, x + size / 2 + size / 4, y + size / 2 - size / 5,
+                    Math.max(2, size / 6), Math.max(1, size / 12), -Math.PI / 3.0);
+        } else {
+            Font originalFont = g2d.getFont();
+            g2d.setFont(originalFont.deriveFont(Font.BOLD, Math.max(7.0f, size * 0.38f)));
+            FontMetrics metrics = g2d.getFontMetrics();
+            g2d.setColor(Color.WHITE);
+            g2d.drawString(label, x + (size - metrics.stringWidth(label)) / 2,
+                    y + (size - metrics.getHeight()) / 2 + metrics.getAscent());
+            g2d.setFont(originalFont);
+        }
+    }
+
+    private void DrawParalyzedEffect(Graphics2D g2d, int tileX, int tileY) {
+        Graphics2D dizzyGraphics = (Graphics2D) g2d.create();
+        dizzyGraphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                RenderingHints.VALUE_ANTIALIAS_ON);
+        dizzyGraphics.setStroke(new BasicStroke(2.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        dizzyGraphics.setColor(new Color(255, 218, 92, 220));
+        dizzyGraphics.drawArc(tileX + 19, tileY + 8, 62, 31, 205, 135);
+        dizzyGraphics.setColor(new Color(192, 143, 250, 210));
+        dizzyGraphics.drawArc(tileX + 20, tileY + 11, 60, 31, 24, 135);
+        dizzyGraphics.setColor(new Color(255, 231, 138, 240));
+        DrawStar(dizzyGraphics, tileX + 28, tileY + 28, 8, 3, -Math.PI / 2.0);
+        DrawStar(dizzyGraphics, tileX + TILE_SIZE / 2, tileY + 14, 11, 4, -Math.PI / 2.0);
+        DrawStar(dizzyGraphics, tileX + 72, tileY + 26, 7, 3, -Math.PI / 3.0);
+        dizzyGraphics.dispose();
+    }
+
+    private void DrawStar(Graphics2D g2d, int centerX, int centerY,
+            int outerRadius, int innerRadius, double rotation) {
+        Path2D.Double star = new Path2D.Double();
+        for (int point = 0; point < 10; point++) {
+            double angle = rotation + Math.PI * point / 5.0;
+            int radius = point % 2 == 0 ? outerRadius : innerRadius;
+            double x = centerX + Math.cos(angle) * radius;
+            double y = centerY + Math.sin(angle) * radius;
+            if (point == 0) {
+                star.moveTo(x, y);
+            } else {
+                star.lineTo(x, y);
             }
         }
+        star.closePath();
+        g2d.fill(star);
     }
     
     private void DrawBoard(Graphics2D g2d) {
@@ -909,6 +992,9 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
                         }
                     }
 
+					if (piece.HasBuff(BuffType.PARALYZED)) {
+						DrawParalyzedEffect(g2d, col * TILE_SIZE, row * TILE_SIZE);
+					}
                     DrawPieceHP(g2d, piece, col * TILE_SIZE, row * TILE_SIZE);
                     DrawPieceActivationLeft(g2d, piece, col * TILE_SIZE, row * TILE_SIZE);
                     DrawPieceBuffs(g2d, piece, col * TILE_SIZE, row * TILE_SIZE);
@@ -946,7 +1032,7 @@ public class BoardPanel extends JPanel implements IBoardEffectListener {
             return;
         }
 
-        if (chosenPiece instanceof IMovable) {
+        if (chosenPiece instanceof IMovable && !chosenPiece.HasBuff(BuffType.PARALYZED)) {
             MoveResult currentValidMoves = ((IMovable) chosenPiece).GetReachableSquares(board);
             for (Position position : currentValidMoves.reachableSquares) {
                 DrawMoveMarker(g2d, position, dotSize, offset);

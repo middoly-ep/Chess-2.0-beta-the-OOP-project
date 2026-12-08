@@ -36,9 +36,14 @@ public class Mirror extends BasePiece implements IActivatable, IMovable {
 	}
 	
 	public void SetMirroredPiece(BasePiece piece) {
+		boolean isParalyzed = super.HasBuff(BuffType.PARALYZED)
+				|| (piece != null && piece.HasBuff(BuffType.PARALYZED));
 		this.mirroredPiece = piece;
 		this.activeBuffs.clear();
 		this.activeBuffs.add(BuffType.MIRRORED);
+		if (isParalyzed) {
+			this.activeBuffs.add(BuffType.PARALYZED);
+		}
 		if (mirroredPiece != null) {
 			mirroredPiece.SetPosition(this.position);
 			mirroredPiece.SetColor(this.isWhite);
@@ -49,6 +54,7 @@ public class Mirror extends BasePiece implements IActivatable, IMovable {
 		if (mirroredPiece == null) return null;
 		BasePiece clone = mirroredPiece.Clone();
 		clone.RemoveBuff(BuffType.MIRRORED);
+		clone.RemoveBuff(BuffType.PARALYZED);
 		return clone;
 	}
 
@@ -95,7 +101,7 @@ public class Mirror extends BasePiece implements IActivatable, IMovable {
 
 	@Override
 	public void AddBuff(BuffType buff) {
-		if (buff == BuffType.MIRRORED) {
+		if (buff == BuffType.MIRRORED || buff == BuffType.PARALYZED) {
 			super.AddBuff(buff);
 			return;
 		}
@@ -109,6 +115,9 @@ public class Mirror extends BasePiece implements IActivatable, IMovable {
 	@Override
 	public void RemoveBuff(BuffType buff) {
 		super.RemoveBuff(buff);
+		if (buff == BuffType.PARALYZED) {
+			return;
+		}
 		if (mirroredPiece != null) {
 	        mirroredPiece.RemoveBuff(buff);
 	    }
@@ -118,6 +127,9 @@ public class Mirror extends BasePiece implements IActivatable, IMovable {
 	public boolean HasBuff(BuffType buff) {
 		if (buff == BuffType.MIRRORED) {
 			return true;
+		}
+		if (buff == BuffType.PARALYZED) {
+			return super.HasBuff(buff);
 		}
 		return mirroredPiece != null ? mirroredPiece.HasBuff(buff) : super.HasBuff(buff);
 	}

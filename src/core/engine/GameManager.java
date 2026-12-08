@@ -1,8 +1,10 @@
 package core.engine;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import core.audio.GameAudio;
+import core.enums.BuffType;
 import core.enums.GameState;
 import core.interfaces.IGameOverListener;
 import core.pieces.BasePiece;
@@ -96,12 +98,13 @@ public class GameManager implements IGameOverListener {
 	        return;
 	    }
 
+		List<BasePiece> paralyzedPieces = GetParalyzedPieces(chosenPiece.GetColor());
 		TurnActionExecutor.ActionResult result =
 				turnActionExecutor.ExecuteTargetAction(chosenPiece, position, this.isSkillLocked);
 
 		if (result != TurnActionExecutor.ActionResult.INVALID_TARGET) {
 			if (result == TurnActionExecutor.ActionResult.ACTION_COMPLETED) {
-				this.CompleteAction(chosenPiece, true);
+				this.CompleteAction(chosenPiece, true, paralyzedPieces);
 			}
 			if (this.board.IsKingPendingDeath()) {
 				this.ChangeState(GameState.CHOOSING_TOKEN);
@@ -112,6 +115,9 @@ public class GameManager implements IGameOverListener {
 	
 	private void HandleSelectedPieceState(Position position, boolean isShiftDown, boolean activateSkill) {
 	    BasePiece chosenPiece = this.board.GetChosenPiece();
+		List<BasePiece> paralyzedPieces = chosenPiece == null
+				? new ArrayList<BasePiece>()
+				: GetParalyzedPieces(chosenPiece.GetColor());
 		TurnActionExecutor.ActionResult result =
 				turnActionExecutor.ExecuteSelectedAction(chosenPiece, position,
 						activateSkill, isShiftDown);
@@ -121,7 +127,7 @@ public class GameManager implements IGameOverListener {
 	    	this.ChangeState(GameState.IDLE);
 		} else {
 			if (result == TurnActionExecutor.ActionResult.ACTION_COMPLETED) {
-				this.CompleteAction(chosenPiece, false);
+				this.CompleteAction(chosenPiece, false, paralyzedPieces);
 			} else {
 				this.isSkillLocked = activateSkill;
 				this.ChangeState(GameState.CHOOSING_TARGET);
@@ -133,15 +139,33 @@ public class GameManager implements IGameOverListener {
 	    }
 	}
 
-	private void CompleteAction(BasePiece chosenPiece, boolean clearSkillLock) {
+	private void CompleteAction(BasePiece chosenPiece, boolean clearSkillLock,
+			List<BasePiece> paralyzedPieces) {
 		chosenPiece.OnMoveEnd(this.board);
 		this.UpdateMirrors(chosenPiece);
+		for (BasePiece piece : paralyzedPieces) {
+			piece.RemoveBuff(BuffType.PARALYZED);
+		}
 		this.ChangeTurn();
 		this.board.SetChosenPiece(null);
 		if (clearSkillLock) {
 			this.isSkillLocked = false;
 		}
 		this.ChangeState(GameState.IDLE);
+	}
+
+	private List<BasePiece> GetParalyzedPieces(boolean color) {
+		List<BasePiece> paralyzedPieces = new ArrayList<BasePiece>();
+		for (int x = 0; x < 8; x++) {
+			for (int y = 0; y < 8; y++) {
+				BasePiece piece = board.GetPieceAtPosition(new Position(x, y));
+				if (piece != null && piece.GetColor() == color
+						&& piece.HasBuff(BuffType.PARALYZED)) {
+					paralyzedPieces.add(piece);
+				}
+			}
+		}
+		return paralyzedPieces;
 	}
 
 	private void UpdateMirrors(BasePiece actionPiece) {

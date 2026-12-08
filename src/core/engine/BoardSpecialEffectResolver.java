@@ -81,6 +81,7 @@ public final class BoardSpecialEffectResolver {
 		if (lastActionPiece == null) return;
 
 		boolean mirrorColor = !lastActionPiece.GetColor();
+		boolean copySourceParalyzed = lastActionPiece.HasBuff(BuffType.PARALYZED);
 		BasePiece copySource;
 		if (lastActionPiece instanceof Mirror) {
 			copySource = ((Mirror) lastActionPiece).CloneMirroredPiece();
@@ -94,6 +95,9 @@ public final class BoardSpecialEffectResolver {
 				BasePiece piece = board.GetPieceAtPosition(new Position(i, j));
 				if (piece != null && piece.GetColor() == mirrorColor && piece instanceof Mirror) {
 					BasePiece mirroredPiece = copySource.Clone();
+					if (copySourceParalyzed) {
+						mirroredPiece.AddBuff(BuffType.PARALYZED);
+					}
 					mirroredPiece.RemoveBuff(BuffType.MIRRORED);
 					mirroredPiece.SetColor(mirrorColor);
 					mirroredPiece.SetPosition(new Position(i, j));

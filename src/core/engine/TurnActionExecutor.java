@@ -1,5 +1,6 @@
 package core.engine;
 
+import core.enums.BuffType;
 import core.interfaces.IActivatable;
 import core.interfaces.IMovable;
 import core.pieces.BasePiece;
@@ -54,6 +55,10 @@ public final class TurnActionExecutor {
 
 	private ActionResult ExecuteMovement(IMovable movablePiece, Position position,
 			boolean isShiftDown) {
+		if (((BasePiece) movablePiece).HasBuff(BuffType.PARALYZED)) {
+			return ActionResult.INVALID_TARGET;
+		}
+
 		MoveResult moves = movablePiece.GetReachableSquares(board);
 		boolean actionTaken;
 

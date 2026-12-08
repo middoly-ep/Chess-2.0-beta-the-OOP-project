@@ -93,7 +93,7 @@ Passive: Can be captured by ally Orbs. When capture ally orbs, union 2 number se
 - Wall:
 Can't Move
 Can't Capture
-No ability
+Passive: When captured, paralyze the attacker 1 turn
 
 - Three headed pawn:
 Normal chess Pawn move pattern
