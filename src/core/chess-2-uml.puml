@@ -1,0 +1,357 @@
+@startuml Chess2_Architecture
+title Chess 2.0 - Application and game engine
+top to bottom direction
+skinparam backgroundColor #FBF7EF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #755B43
+skinparam classArrowColor #755B43
+skinparam packageBackgroundColor #F5EBDD
+skinparam packageBorderColor #B99A75
+skinparam linetype ortho
+skinparam nodesep 25
+skinparam ranksep 30
+
+hide members
+
+class Main
+class StartScreenPreview
+class GameAudio
+class GameManager
+class BoardManager
+class KingManager
+class CaptureResolver
+class BoardSpecialEffectResolver
+class TurnActionExecutor
+enum ActionResult <<nested>>
+class GameInitialSetup
+class PiecePoolManager
+class Factory
+class BoardPanel
+enum GameState
+enum PieceType
+interface IGameOverListener
+interface IBoardEffectListener
+abstract class BasePiece
+
+Main ..> StartScreenPreview
+StartScreenPreview ..> GameManager
+StartScreenPreview ..> GameAudio
+GameManager --> BoardManager
+GameManager --> BoardPanel
+GameManager --> PiecePoolManager
+GameManager --> TurnActionExecutor
+GameManager ..> GameState
+GameManager ..|> IGameOverListener
+TurnActionExecutor ..> ActionResult
+BoardManager --> KingManager
+BoardManager --> CaptureResolver
+BoardManager --> BoardSpecialEffectResolver
+BoardManager --> IBoardEffectListener
+BoardManager --> BasePiece
+KingManager --> IGameOverListener
+GameInitialSetup --> BoardManager
+GameInitialSetup --> PiecePoolManager
+PiecePoolManager ..> PieceType
+Factory ..> PieceType
+Factory ..> BasePiece
+BoardPanel ..|> IBoardEffectListener
+@enduml
+
+@startuml Chess2_UI
+title Chess 2.0 - User interface and nested UI types
+top to bottom direction
+skinparam backgroundColor #FBF7EF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #755B43
+skinparam classArrowColor #755B43
+skinparam packageBackgroundColor #F5EBDD
+skinparam packageBorderColor #B99A75
+skinparam linetype ortho
+skinparam nodesep 25
+skinparam ranksep 30
+
+hide members
+
+interface MouseListener <<AWT>>
+class JPanel <<Swing>>
+class JButton <<Swing>>
+
+class BoardPanel
+class CloseButton
+class RulebookPanel
+class RulebookPreview
+class StartScreenPanel
+class StartScreenPreview
+class UiFonts
+class "EffectType (nested)" as BoardPanelEffectType <<nested>>
+class "VisualEffect (nested)" as BoardPanelVisualEffect <<nested>>
+class "MenuButton (nested)" as StartScreenMenuButton <<nested>>
+class "PreviewController (nested)" as PreviewController <<nested>>
+class "DetailContentPanel (nested)" as DetailContentPanel <<nested>>
+class "RulebookTreeRenderer (nested)" as RulebookTreeRenderer <<nested>>
+class "PaperPanel (nested)" as PaperPanel <<nested>>
+class "WoodDetailPanel (nested)" as WoodDetailPanel <<nested>>
+class "TreeItem (nested)" as TreeItem <<nested>>
+class "PieceInfo (nested)" as PieceInfo <<nested>>
+
+class GameManager
+class InputHandler
+class GameAudio
+class PiecePoolManager
+
+BoardPanel --|> JPanel
+StartScreenPanel --|> JPanel
+RulebookPanel --|> JPanel
+CloseButton --|> JButton
+InputHandler ..|> MouseListener
+StartScreenPreview ..> PreviewController
+StartScreenPreview ..> StartScreenPanel
+StartScreenPreview ..> RulebookPanel
+StartScreenPreview ..> GameManager
+StartScreenPreview ..> PiecePoolManager
+StartScreenPreview ..> InputHandler
+StartScreenPreview ..> GameAudio
+StartScreenPreview ..> UiFonts
+RulebookPreview ..> RulebookPanel
+StartScreenPanel ..> StartScreenMenuButton
+StartScreenPanel --> CloseButton
+BoardPanel ..> BoardPanelEffectType
+BoardPanel ..> BoardPanelVisualEffect
+RulebookPanel ..> DetailContentPanel
+RulebookPanel ..> RulebookTreeRenderer
+RulebookPanel ..> PaperPanel
+RulebookPanel ..> WoodDetailPanel
+RulebookPanel ..> TreeItem
+RulebookPanel ..> PieceInfo
+GameManager --> BoardPanel
+InputHandler --> GameManager
+@enduml
+
+@startuml Chess2_ClassicPieces
+title Chess 2.0 - Classic pieces and empowered variants
+left to right direction
+skinparam backgroundColor #FBF7EF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #755B43
+skinparam classArrowColor #755B43
+skinparam packageBackgroundColor #F5EBDD
+skinparam packageBorderColor #B99A75
+skinparam linetype ortho
+skinparam nodesep 20
+skinparam ranksep 28
+
+hide members
+
+abstract class BasePiece
+class Bishop
+class Knight
+class Pawn
+class Queen
+class Rook
+class EmpoweredBishop
+class EmpoweredKnight
+class EmpoweredPawn
+class EmpoweredQueen
+class EmpoweredRook
+class ThreeHeadedPawn
+interface IMovable
+interface IStepMovable
+interface IRaycastMovable
+interface IShootable
+interface IActivatable
+class Position
+class MoveResult
+class MoveDictionary
+enum PieceType
+enum BuffType
+class BoardManager
+
+Bishop --|> BasePiece
+Knight --|> BasePiece
+Pawn --|> BasePiece
+Queen --|> BasePiece
+Rook --|> BasePiece
+EmpoweredBishop --|> Bishop
+EmpoweredKnight --|> Knight
+EmpoweredPawn --|> Pawn
+EmpoweredQueen --|> Queen
+EmpoweredRook --|> Rook
+ThreeHeadedPawn --|> Pawn
+
+Pawn ..|> IMovable
+Knight ..|> IStepMovable
+Bishop ..|> IRaycastMovable
+Queen ..|> IRaycastMovable
+Rook ..|> IRaycastMovable
+EmpoweredPawn ..|> IActivatable
+EmpoweredBishop ..|> IShootable
+EmpoweredQueen ..|> IShootable
+EmpoweredRook ..|> IShootable
+IStepMovable --|> IMovable
+IRaycastMovable --|> IMovable
+
+BasePiece --> Position
+BasePiece --> PieceType
+BasePiece --> BuffType
+IMovable ..> MoveResult
+IMovable ..> BoardManager
+MoveDictionary ..> Position
+@enduml
+
+@startuml Chess2_SpecialPieces
+title Chess 2.0 - Special pieces
+left to right direction
+skinparam backgroundColor #FBF7EF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #755B43
+skinparam classArrowColor #755B43
+skinparam packageBackgroundColor #F5EBDD
+skinparam packageBorderColor #B99A75
+skinparam linetype ortho
+skinparam nodesep 18
+skinparam ranksep 26
+
+hide members
+
+abstract class BasePiece
+class BlackHole
+class Bomb
+class Cannon
+class Clown
+class DefuseGuidebook
+class Defuser
+class Eater
+class KingEnchanter
+class KingToken
+class LuckyPiece
+class Mirror
+class NestedBomb
+class NuclearBomb
+class Orb
+class Shield
+class LuckyShield
+class Skull
+class Star
+class Wall
+interface IStepMovable
+interface IMovable
+interface IShootable
+interface IActivatable
+interface IFusable
+class Position
+class MoveResult
+class BoardManager
+
+BlackHole --|> BasePiece
+Bomb --|> BasePiece
+Cannon --|> BasePiece
+Clown --|> BasePiece
+DefuseGuidebook --|> BasePiece
+Defuser --|> BasePiece
+Eater --|> BasePiece
+KingEnchanter --|> BasePiece
+KingToken --|> BasePiece
+LuckyPiece --|> BasePiece
+Mirror --|> BasePiece
+Orb --|> BasePiece
+Shield --|> BasePiece
+Skull --|> BasePiece
+Star --|> BasePiece
+Wall --|> BasePiece
+NestedBomb --|> Bomb
+NuclearBomb --|> Bomb
+LuckyShield --|> Shield
+
+Bomb ..|> IStepMovable
+Bomb ..|> IActivatable
+Cannon ..|> IStepMovable
+Cannon ..|> IShootable
+Clown ..|> IStepMovable
+DefuseGuidebook ..|> IFusable
+Defuser ..|> IStepMovable
+Eater ..|> IStepMovable
+KingEnchanter ..|> IActivatable
+KingToken ..|> IStepMovable
+Mirror ..|> IActivatable
+Mirror ..|> IMovable
+Orb ..|> IStepMovable
+Orb ..|> IFusable
+Orb ..|> IActivatable
+Shield ..|> IStepMovable
+Skull ..|> IActivatable
+Star ..|> IStepMovable
+IStepMovable --|> IMovable
+
+BasePiece --> Position
+IMovable ..> MoveResult
+IMovable ..> BoardManager
+@enduml
+
+@startuml Chess2_Kings
+title Chess 2.0 - King hierarchy and special kings
+top to bottom direction
+skinparam backgroundColor #FBF7EF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #755B43
+skinparam classArrowColor #755B43
+skinparam packageBackgroundColor #F5EBDD
+skinparam packageBorderColor #B99A75
+skinparam linetype ortho
+skinparam nodesep 24
+skinparam ranksep 30
+
+hide members
+
+abstract class King
+class ArcherKing
+class ClownKing
+class EmpowererKing
+class MediumKing
+class MeteorKing
+class MuscularKing
+class PawnKing
+class ShockwaveKing
+class SummonerKing
+class WallKing
+interface IStepMovable
+interface IMovable
+interface IActivatable
+interface IShootable
+abstract class BasePiece
+class PiecePoolManager
+
+King --|> BasePiece
+King ..|> IStepMovable
+ArcherKing --|> King
+ClownKing --|> King
+EmpowererKing --|> King
+MediumKing --|> King
+MeteorKing --|> King
+MuscularKing --|> King
+PawnKing --|> King
+ShockwaveKing --|> King
+SummonerKing --|> King
+WallKing --|> King
+
+ArcherKing ..|> IActivatable
+ArcherKing ..|> IShootable
+ClownKing ..|> IActivatable
+MediumKing ..|> IActivatable
+MeteorKing ..|> IActivatable
+PawnKing ..|> IActivatable
+ShockwaveKing ..|> IActivatable
+SummonerKing ..|> IActivatable
+WallKing ..|> IActivatable
+IStepMovable --|> IMovable
+SummonerKing --> PiecePoolManager
+@enduml

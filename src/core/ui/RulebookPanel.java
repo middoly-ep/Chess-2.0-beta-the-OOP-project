@@ -61,8 +61,8 @@ public final class RulebookPanel extends JPanel {
     private static final Color MUTED = new Color(105, 78, 57);
     private static final Color DARK_TEXT = new Color(245, 232, 209);
     private static final Color DETAIL_MUTED = new Color(218, 196, 163);
-    private static final Font BODY_FONT = UiFonts.font(Font.PLAIN, 14);
-    private static final Font SMALL_FONT = UiFonts.font(Font.PLAIN, 12);
+    private static final Font BODY_FONT = UiFonts.font(Font.PLAIN, 18);
+    private static final Font SMALL_FONT = UiFonts.font(Font.PLAIN, 16);
 
     private final Map<String, PieceInfo> pieces = createPieces();
     private final Map<String, BufferedImage> spriteCache = new HashMap<String, BufferedImage>();
@@ -157,16 +157,16 @@ public final class RulebookPanel extends JPanel {
         titleBlock.setLayout(new BoxLayout(titleBlock, BoxLayout.Y_AXIS));
 
         JLabel kicker = new JLabel("CHESS 2.0  /  SỔ TAY");
-        kicker.setFont(UiFonts.font(Font.BOLD, 12));
+        kicker.setFont(UiFonts.font(Font.BOLD, 16));
         kicker.setForeground(ACCENT);
 
         JLabel title = new JLabel("Rulebook");
-        title.setFont(UiFonts.font(Font.BOLD, 31));
+        title.setFont(UiFonts.font(Font.BOLD, 35));
         title.setForeground(INK);
 
         JLabel subtitle = new JLabel("Chọn hướng dẫn, danh mục hoặc quân cờ để xem thông tin.");
         subtitle.setFont(BODY_FONT);
-        subtitle.setForeground(MUTED);
+        subtitle.setForeground(Color.WHITE);
 
         titleBlock.add(kicker);
         titleBlock.add(Box.createVerticalStrut(2));
@@ -209,7 +209,7 @@ public final class RulebookPanel extends JPanel {
         JPanel heading = new JPanel(new BorderLayout());
         heading.setOpaque(false);
         JLabel label = new JLabel("HƯỚNG DẪN & QUÂN CỜ");
-        label.setFont(UiFonts.font(Font.BOLD, 13));
+        label.setFont(UiFonts.font(Font.BOLD, 17));
         label.setForeground(ACCENT);
         heading.add(label, BorderLayout.WEST);
 
@@ -242,7 +242,19 @@ public final class RulebookPanel extends JPanel {
                 "Trình tự bắt đầu ván: Chọn ngẫu nhiên 15 quân -> Chọn King -> "
                 + "Đen được đổi chỗ một cặp quân của mình một lần để bắt đầu -> "
                 + "Di chuyển luân phiên.\n\n"
+                + "Điều khiển:\n"
+                + "- Bấm chuột trái để di chuyển quân đến ô được chọn.\n"
+                + "- Giữ Shift và bấm chuột trái để sử dụng thao tác bắn.\n"
+                + "- Bấm chuột phải để kích hoạt kỹ năng của quân.\n"
+                + "- Bấm chuột để chọn hoặc tương tác với các mục trong sổ tay.\n\n"
                 + "Quy ước: Mỗi lần kích hoạt kỹ năng chủ động đều tiêu tốn lượt đi.");
+
+        addGroup(root, "Hiệu ứng", null,
+                "PARALYZED: Quân không thể di chuyển hoặc kích hoạt kỹ năng. Hiệu ứng hết sau "
+                + "hành động kế tiếp của phe sở hữu.\n"
+                + "INSTAKILL: Đòn tấn công của quân mang hiệu ứng gây sát thương bằng toàn bộ "
+                + "HP của mục tiêu.\n"
+                + "DEFUSE: Cho phép bắt Bomb mà không kích hoạt vụ nổ.");
 
         DefaultMutableTreeNode classics = addGroup(root, "Classics", "W_PAWN.png",
                 "Các quân cờ cơ bản và những biến thể Empowered.");
@@ -312,7 +324,7 @@ public final class RulebookPanel extends JPanel {
         tree.setRootVisible(false);
         tree.setShowsRootHandles(true);
         tree.setToggleClickCount(0);
-        tree.setRowHeight(29);
+        tree.setRowHeight(35);
         tree.setOpaque(false);
         tree.setBackground(new Color(245, 232, 208));
         tree.setFont(BODY_FONT);
@@ -424,7 +436,7 @@ public final class RulebookPanel extends JPanel {
         DetailContentPanel empty = new DetailContentPanel(new GridBagLayout());
         empty.setOpaque(false);
         JLabel prompt = new JLabel("Chọn một quân cờ ở danh mục bên trái");
-        prompt.setFont(UiFonts.font(Font.PLAIN, 21));
+        prompt.setFont(UiFonts.font(Font.PLAIN, 25));
         prompt.setForeground(DARK_TEXT);
         empty.add(prompt);
         detailScroll.setViewportView(empty);
@@ -436,15 +448,12 @@ public final class RulebookPanel extends JPanel {
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
         content.setBorder(BorderFactory.createEmptyBorder(60, 28, 30, 28));
 
-        JLabel icon = new JLabel(getPieceIcon(group.sprite, group.title, 132));
-        icon.setAlignmentX(Component.CENTER_ALIGNMENT);
-
         JLabel title = new JLabel(group.title);
-        title.setFont(UiFonts.font(Font.BOLD, 29));
+        title.setFont(UiFonts.font(Font.BOLD, 33));
         title.setForeground(DARK_TEXT);
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JTextArea description = createDescriptionText(group.description, 16);
+        JTextArea description = createDescriptionText(group.description, 20);
         description.setAlignmentX(Component.CENTER_ALIGNMENT);
         description.setForeground(DETAIL_MUTED);
 
@@ -453,8 +462,12 @@ public final class RulebookPanel extends JPanel {
         prompt.setForeground(GOLD);
         prompt.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        content.add(icon);
-        content.add(Box.createVerticalStrut(18));
+        if (group.sprite != null) {
+            JLabel icon = new JLabel(getPieceIcon(group.sprite, group.title, 132));
+            icon.setAlignmentX(Component.CENTER_ALIGNMENT);
+            content.add(icon);
+            content.add(Box.createVerticalStrut(18));
+        }
         content.add(title);
         content.add(Box.createVerticalStrut(12));
         content.add(description);
@@ -485,15 +498,15 @@ public final class RulebookPanel extends JPanel {
         titleBlock.setLayout(new BoxLayout(titleBlock, BoxLayout.Y_AXIS));
 
         JLabel category = new JLabel(piece.category.toUpperCase());
-        category.setFont(UiFonts.font(Font.BOLD, 12));
+        category.setFont(UiFonts.font(Font.BOLD, 16));
         category.setForeground(GOLD);
 
         JLabel title = new JLabel(piece.name);
-        title.setFont(UiFonts.font(Font.BOLD, 29));
+        title.setFont(UiFonts.font(Font.BOLD, 33));
         title.setForeground(DARK_TEXT);
 
         JLabel status = new JLabel(piece.active.equals("Không có.") ? "NỘI TẠI / CƠ BẢN" : "CÓ KỸ NĂNG CHỦ ĐỘNG");
-        status.setFont(UiFonts.font(Font.BOLD, 11));
+        status.setFont(UiFonts.font(Font.BOLD, 15));
         status.setForeground(DETAIL_MUTED);
 
         titleBlock.add(category);
@@ -506,24 +519,28 @@ public final class RulebookPanel extends JPanel {
 
         addDetailSection(content, "DI CHUYỂN", piece.movement);
         addDetailSection(content, "TẤN CÔNG", piece.attack);
-        addDetailSection(content, "NỘI TẠI", piece.passive);
+        addDetailSection(content, "NỘI TẠI", piece.passive, "Black Hole".equals(piece.name));
         addDetailSection(content, "KỸ NĂNG CHỦ ĐỘNG", piece.active);
-        if (!piece.note.isEmpty()) {
-            addDetailSection(content, "GHI CHÚ", piece.note);
-        }
 
         detailScroll.setViewportView(content);
         detailScroll.getVerticalScrollBar().setValue(0);
     }
 
     private void addDetailSection(JPanel content, String headingText, String bodyText) {
+        addDetailSection(content, headingText, bodyText, false);
+    }
+
+    private void addDetailSection(JPanel content, String headingText, String bodyText, boolean boldBody) {
         JLabel heading = new JLabel(headingText);
-        heading.setFont(UiFonts.font(Font.BOLD, 12));
+        heading.setFont(UiFonts.font(Font.BOLD, 16));
         heading.setForeground(GOLD);
         heading.setAlignmentX(Component.LEFT_ALIGNMENT);
         heading.setBorder(BorderFactory.createEmptyBorder(10, 0, 5, 0));
 
-        JTextArea body = createDescriptionText(bodyText, 14);
+        JTextArea body = createDescriptionText(bodyText, 18);
+        if (boldBody) {
+            body.setFont(UiFonts.font(Font.BOLD, 18));
+        }
         body.setAlignmentX(Component.LEFT_ALIGNMENT);
         body.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
 
@@ -899,13 +916,13 @@ public final class RulebookPanel extends JPanel {
         add(result, "wall", "Wall", "W_WALL.png", "Special",
                 "Không thể di chuyển.",
                 "Không thể bắt quân.",
-                "Là chướng ngại trên bàn cờ.",
+                "Là chướng ngại trên bàn cờ. Khi bị bắt, làm quân bắt nó bị tê liệt (PARALYZED).",
                 "Không có.",
                 "Không có.");
         add(result, "three_headed_pawn", "Three-Headed Pawn", "W_THREE_HEADED_PAWN.png", "Special",
                 "Di chuyển như Pawn.",
-                "Tấn công 3 ô phía trước khi kết thúc di chuyển.",
-                "Không có.",
+                "Tấn công như Pawn: chéo 1 ô về phía trước.",
+                "Khi kết thúc di chuyển, chém và tấn công các quân ở 3 ô phía trước.",
                 "Không có.",
                 "Không có.");
         add(result, "black_hole", "Black Hole", "W_BLACK_HOLE.png", "Special",
@@ -959,7 +976,7 @@ public final class RulebookPanel extends JPanel {
         add(result, "defuser", "Defuser", "W_DEFUSER.png", "Special",
                 "Nhảy đến ô bất kỳ trong phạm vi 2 ô.",
                 "Chỉ có thể bắt Bomb.",
-                "Miễn nhiễm; bắt Bomb mà không kích hoạt vụ nổ.",
+                "Miễn nhiễm với mọi sát thương; bắt Bomb mà không kích hoạt vụ nổ.",
                 "Không có.",
                 "Có thể bắt Nested Bomb và Nuclear Bomb theo luật bắt Bomb.");
         add(result, "cannon", "Cannon", "W_CANNON.png", "Special",
@@ -1011,7 +1028,7 @@ public final class RulebookPanel extends JPanel {
                 boolean expanded, boolean leaf, int row, boolean hasFocus) {
             super.getTreeCellRendererComponent(tree, value, selected, expanded, leaf, row, hasFocus);
             setOpaque(selected);
-            setFont(UiFonts.font(Font.PLAIN, 14));
+            setFont(UiFonts.font(Font.PLAIN, 18));
             setForeground(selected ? PAPER_LIGHT : INK);
 
             if (value instanceof DefaultMutableTreeNode) {
@@ -1019,9 +1036,9 @@ public final class RulebookPanel extends JPanel {
                 if (userObject instanceof TreeItem) {
                     TreeItem item = (TreeItem) userObject;
                     setText(item.title);
-                    setIcon(getPieceIcon(item.sprite, item.title, 22));
+                    setIcon(item.sprite == null ? null : getPieceIcon(item.sprite, item.title, 27));
                     if (item.piece == null) {
-                        setFont(UiFonts.font(Font.BOLD, 14));
+                        setFont(UiFonts.font(Font.BOLD, 18));
                     }
                 }
             }

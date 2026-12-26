@@ -8,6 +8,7 @@ import core.utils.Position;
 
 public interface IMovable {
 	public MoveResult GetReachableSquares(BoardManager board);
+	
 	default public boolean Move(BoardManager board, Position position) {
 		BasePiece piece = (BasePiece) this;
 		Position origin = new Position(piece.GetPosition().x, piece.GetPosition().y);

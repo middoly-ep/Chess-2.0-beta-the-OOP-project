@@ -42,6 +42,10 @@ public final class CaptureResolver {
 	}
 
 	public boolean AttackPiece(Position position, BasePiece piece, boolean isShooting) {
+
+//piece: Quân tấn công ban đầu
+//attacker: Quân được hàm OnCapture trả về
+
 		if (piece != null && board.isValidSquare(piece.GetPosition())) {
 			BasePiece boardPiece = board.GetPieceAtPosition(piece.GetPosition());
 			if (boardPiece instanceof Mirror && ((Mirror) boardPiece).IsMirroredPiece(piece)) {
